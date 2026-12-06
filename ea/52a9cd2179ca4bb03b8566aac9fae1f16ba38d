@@ -1,0 +1,49 @@
+packages/core/test/factories.ts
+  s_3a53923afca62e::t_de6afcc0f4dbee 1-90
+packages/core/src/db/migrate.ts
+  s_3a53923afca62e::t_c03766cb925c99 2-11
+  s_3a53923afca62e::t_f0999bdb6041ff 1
+packages/core/tsconfig.json
+  s_3a53923afca62e::t_68bfa19d0b488a 1-5
+packages/core/src/db/database.ts
+  s_3a53923afca62e::t_c03766cb925c99 1-11
+packages/core/src/db/migrations/0001_init.ts
+  s_3a53923afca62e::t_4eff1837ec855d 1-182
+packages/core/vitest.config.ts
+  s_3a53923afca62e::t_68bfa19d0b488a 1-5
+packages/core/src/db/types.ts
+  s_3a53923afca62e::t_c03766cb925c99 1-178
+packages/core/src/db/seed/fixtures.json
+  s_3a53923afca62e::t_de6afcc0f4dbee 1-80
+packages/core/src/db/seed/seed.ts
+  s_3a53923afca62e::t_de6afcc0f4dbee 1-72
+packages/core/src/shared/transaction.ts
+  s_3a53923afca62e::t_c03766cb925c99 1-27
+packages/core/src/shared/transaction.test.ts
+  s_3a53923afca62e::t_68bfa19d0b488a 1-35
+packages/core/src/db/schema.test.ts
+  s_3a53923afca62e::t_68bfa19d0b488a 1-58,60-90
+  s_3a53923afca62e::t_f0999bdb6041ff 59
+packages/core/package.json
+  s_3a53923afca62e::t_a122d1560a4ea3 6-8,13-24
+packages/core/test/db.ts
+  s_3a53923afca62e::t_de6afcc0f4dbee 1-37
+pnpm-lock.yaml
+  s_3a53923afca62e::t_b9fa0c920d78ef 205,218-223,230-239,243-245,291-304,325-328,342-344,354-356,363-393,498-500,507-512,522-524,528-533,611-614,628-654,659-664,669-679,684-736,741-758,766-799,820-843,847-850,900-910,918-920,949-955,961-968,973-980,991-993,1006-1008,1013-1016,1021-1027,1031-1033,1043-1050,1133-1144,1152-1171,1175-1177,1192-1195,1204-1206,1219-1221,1230-1267,1289-1304,1309-1311,1315-1332,1344-1357,1361-1368,1374-1379,1384-1386,1400-1406,1414-1416,1421-1424,1428-1475,1492-1495,1502-1504,1521-1523,1527-1530,1534-1536,1635-1666,1671-1674,1680-1681,1728-1746,1763-1771,1783-1784,1793-1798,1803-1825,1878-1886,1894-1904,1911-1914,1919-1928,2024,2031,2035-2038,2052-2089,2092-2095,2098-2101,2104-2153,2158-2174,2185-2221,2236-2269,2272-2273,2344-2353,2358-2359,2385-2391,2395-2398,2403-2413,2422-2423,2430-2431,2434-2435,2440-2443,2446-2451,2460-2465,2524-2531,2541-2554,2557-2559,2567-2568,2573-2576,2594-2595,2600-2639,2670-2679,2682-2683,2686-2719,2728-2755,2758-2761,2784-2787,2790-2791,2800-2803,2810-2811,2814-2821,2824-2934,2948-2949,2954-2955,2974-2975,2978-2979,2984-2986,2997,2999,3002,3013,3028-3059,3062-3067
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ea52a9cd2179ca4bb03b8566aac9fae1f16ba38d",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
