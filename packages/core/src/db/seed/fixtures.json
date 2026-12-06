@@ -1,0 +1,80 @@
+{
+  "customers": [
+    {
+      "id": "cust_alice", "name": "Alice Hartley", "email": "alice@example.com",
+      "deliveryCountry": "GB", "orderCurrency": "GBP",
+      "completedOrdersCount": 3, "abandonedOrdersCount": 1,
+      "coupons": [
+        { "code": "WELCOME10", "expired": false, "discountPercentage": 10, "category": null },
+        { "code": "FURNITURE20", "expired": false, "discountPercentage": 20, "category": "furniture" },
+        { "code": "OLD5", "expired": true, "discountPercentage": 5, "category": null },
+        { "code": "FREEBIE", "expired": false, "discountPercentage": 100, "category": null }
+      ]
+    },
+    {
+      "id": "cust_bram", "name": "Bram O'Sullivan", "email": "bram@example.com",
+      "deliveryCountry": "IE", "orderCurrency": "EUR",
+      "completedOrdersCount": 1, "abandonedOrdersCount": 0,
+      "coupons": [
+        { "code": "ELEC15", "expired": false, "discountPercentage": 15, "category": "electronics" },
+        { "code": "SAVE12_5", "expired": false, "discountPercentage": 12.5, "category": null }
+      ]
+    },
+    {
+      "id": "cust_chloe", "name": "Chloe Mercer", "email": "chloe@example.com",
+      "deliveryCountry": "GB", "orderCurrency": "EUR",
+      "completedOrdersCount": 0, "abandonedOrdersCount": 0,
+      "coupons": []
+    }
+  ],
+  "products": [
+    {
+      "id": "prod_oak_chair", "name": "Oak Dining Chair",
+      "shortDescription": "Solid oak dining chair with a curved backrest and natural oil finish.",
+      "inStock": 25, "allowSellingWhenOutOfStock": false, "category": "furniture",
+      "priceList": { "gbpMinor": 12900, "eurMinor": 14900 }
+    },
+    {
+      "id": "prod_walnut_desk", "name": "Walnut Standing Desk",
+      "shortDescription": "Height-adjustable desk with a walnut veneer top and quiet dual motors.",
+      "inStock": 8, "allowSellingWhenOutOfStock": false, "category": "furniture",
+      "priceList": { "gbpMinor": 54900 }
+    },
+    {
+      "id": "prod_linen_sofa", "name": "Linen Three-Seat Sofa",
+      "shortDescription": "Deep three-seat sofa in washed grey linen with removable covers.",
+      "inStock": 4, "allowSellingWhenOutOfStock": false, "category": "furniture",
+      "priceList": { "eurMinor": 89900 }
+    },
+    {
+      "id": "prod_bookshelf", "name": "Ash Bookshelf",
+      "shortDescription": "Five-shelf ash bookcase, flat-packed, ships in three weeks.",
+      "inStock": 0, "allowSellingWhenOutOfStock": true, "category": "furniture",
+      "priceList": { "gbpMinor": 24900, "eurMinor": 28900 }
+    },
+    {
+      "id": "prod_headphones", "name": "Noise-Cancelling Headphones",
+      "shortDescription": "Over-ear Bluetooth headphones with 30-hour battery and active noise cancelling.",
+      "inStock": 0, "allowSellingWhenOutOfStock": false, "category": "electronics",
+      "priceList": { "gbpMinor": 19900, "eurMinor": 22900 }
+    },
+    {
+      "id": "prod_monitor", "name": "27-inch 4K Monitor",
+      "shortDescription": "IPS 4K display with USB-C power delivery and a height-adjustable stand.",
+      "inStock": 1, "allowSellingWhenOutOfStock": false, "category": "electronics",
+      "priceList": { "gbpMinor": 34900, "eurMinor": 39900 }
+    },
+    {
+      "id": "prod_keyboard", "name": "Mechanical Keyboard",
+      "shortDescription": "Compact 75% mechanical keyboard with hot-swappable tactile switches.",
+      "inStock": 40, "allowSellingWhenOutOfStock": false, "category": "electronics",
+      "priceList": { "gbpMinor": 8900, "eurMinor": 9900 }
+    },
+    {
+      "id": "prod_gift_card", "name": "Fena Gift Card",
+      "shortDescription": "Digital gift card, delivered by email. Not tied to a category.",
+      "inStock": 500, "allowSellingWhenOutOfStock": false, "category": null,
+      "priceList": { "gbpMinor": 5000, "eurMinor": 5800 }
+    }
+  ]
+}
