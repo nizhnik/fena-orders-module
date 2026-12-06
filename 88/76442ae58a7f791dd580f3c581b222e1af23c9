@@ -1,0 +1,58 @@
+eslint.config.js
+  s_3a53923afca62e::t_25d7a751a27c66 1-17
+packages/contracts/src/index.ts
+  s_3a53923afca62e::t_6a2c5b753e176e 1-6
+packages/contracts/src/enums.ts
+  s_3a53923afca62e::t_6a2c5b753e176e 1-49
+packages/contracts/src/schemas/products.ts
+  s_3a53923afca62e::t_6a2c5b753e176e 1-19
+.nvmrc
+  s_3a53923afca62e::t_25d7a751a27c66 1
+packages/contracts/src/schemas/quote.ts
+  s_3a53923afca62e::t_6a2c5b753e176e 1-47
+packages/contracts/tsconfig.json
+  s_3a53923afca62e::t_25d7a751a27c66 1
+docker-compose.yml
+  s_3a53923afca62e::t_b28f40a8d73237 9
+  s_3a53923afca62e::t_25d7a751a27c66 1-8,10-30
+packages/contracts/package.json
+  s_3a53923afca62e::t_25d7a751a27c66 1-12
+tsconfig.base.json
+  s_3a53923afca62e::t_25d7a751a27c66 1-15
+packages/contracts/src/contracts.test.ts
+  s_3a53923afca62e::t_25d7a751a27c66 1-27
+packages/contracts/src/errors.ts
+  s_3a53923afca62e::t_6a2c5b753e176e 1-41
+packages/contracts/src/schemas/orders.ts
+  s_3a53923afca62e::t_6a2c5b753e176e 1-111
+.env.example
+  s_3a53923afca62e::t_25d7a751a27c66 1-10
+vitest.workspace.ts
+  s_3a53923afca62e::t_25d7a751a27c66 1
+pnpm-workspace.yaml
+  s_3a53923afca62e::t_25d7a751a27c66 1-3
+packages/contracts/src/schemas/session.ts
+  s_3a53923afca62e::t_6a2c5b753e176e 1-32
+.gitignore
+  s_3a53923afca62e::t_25d7a751a27c66 1-10
+package.json
+  s_3a53923afca62e::t_25d7a751a27c66 1-22
+pnpm-lock.yaml
+  s_3a53923afca62e::t_f71d8e54a87d51 1-1691
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8876442ae58a7f791dd580f3c581b222e1af23c9",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
