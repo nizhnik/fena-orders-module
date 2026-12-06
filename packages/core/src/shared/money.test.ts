@@ -19,5 +19,13 @@ describe('money', () => {
   it('converts percent to bp', () => {
     expect(percentToBp(12.5)).toBe(1250);
     expect(percentToBp(20)).toBe(2000);
+    expect(percentToBp(0.145)).toBe(15);
+    expect(percentToBp(1.005)).toBe(101);
+  });
+  it('rejects invalid percent', () => {
+    expect(() => percentToBp(NaN)).toThrow(RangeError);
+    expect(() => percentToBp(Infinity)).toThrow(RangeError);
+    expect(() => percentToBp(-1)).toThrow(RangeError);
+    expect(() => percentToBp(100.01)).toThrow(RangeError);
   });
 });

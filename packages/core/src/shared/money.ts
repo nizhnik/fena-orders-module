@@ -20,5 +20,9 @@ export function applyBp(amountMinor: number, bp: number): number {
 }
 
 export function percentToBp(percent: number): number {
-  return Math.floor(percent * 100 + 0.5);
+  if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+    throw new RangeError(`percent must be between 0 and 100, got ${percent}`);
+  }
+  // toPrecision strips binary float noise (0.145 * 100 = 14.499999999999998) before rounding half-up
+  return Math.floor(Number((percent * 100).toPrecision(12)) + 0.5);
 }
