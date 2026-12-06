@@ -1,6 +1,7 @@
 import { Alert, Button, Card, Stack, TextInput } from '@mantine/core';
 import { PriceSummary } from '../../components/PriceSummary';
 import { inlineErrorText } from '../../lib/error-messages';
+import { ProblemAlert } from './ProblemAlert';
 import { CouponField } from './CouponField';
 import type { useCheckout } from './useCheckout';
 
@@ -22,6 +23,7 @@ export function CheckoutSummary({ checkout }: { checkout: ReturnType<typeof useC
           onChange={(event) => checkout.setEmail(event.currentTarget.value)}
           error={emailError && inlineErrorText(emailError.code, emailError.details)}
         />
+        {checkout.orderError && <ProblemAlert error={checkout.orderError} onRetry={checkout.placeOrder} onRemoveProduct={checkout.basket.remove} />}
         <Button size="md" disabled={!checkout.canPlace} loading={checkout.isPlacing} onClick={checkout.placeOrder}>Place order</Button>
       </Stack>
     </Card>

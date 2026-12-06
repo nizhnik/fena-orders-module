@@ -9,6 +9,11 @@ export const ErrorCode = z.enum([
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
+/** Errors raised by a coupon; derived from ErrorCode so a new COUPON_ code is picked up automatically. */
+export const COUPON_ERROR_CODES: readonly ErrorCode[] = ErrorCode.options.filter((code) => code.startsWith('COUPON_'));
+export const isCouponErrorCode = (code: string): code is ErrorCode =>
+  (COUPON_ERROR_CODES as readonly string[]).includes(code);
+
 export const ERROR_HTTP_STATUS: Record<ErrorCode, number> = {
   VALIDATION_FAILED: 400,
   IDEMPOTENCY_KEY_REQUIRED: 400,

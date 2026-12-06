@@ -31,7 +31,7 @@ export function useCheckout() {
   });
 
   // A new intent (basket or coupon changed) gets a fresh key and a clean slate.
-  const signature = JSON.stringify(request);
+  const signature = JSON.stringify({ request, email });
   const { reset: resetOrder } = order;
   useEffect(() => {
     resetKey();
@@ -43,7 +43,7 @@ export function useCheckout() {
   const canPlace = Boolean(quote.data) && !quote.isFetching && !quoteError && !order.isPlacing && email.trim() !== '';
 
   return {
-    customer, basket, quote, email, setEmail, coupon, priceChanged, problem: order.error ?? quoteError,
+    customer, basket, quote, email, setEmail, coupon, priceChanged, quoteError, orderError: order.error,
     emailError: order.emailError, canPlace, isPlacing: order.isPlacing, placeOrder: order.placeOrder,
     refetchQuote: () => void quote.refetch(),
   };

@@ -14,5 +14,5 @@ export function renderWithProviders(ui: ReactElement, { route = '/' }: { route?:
     </MantineProvider>
   );
   const result = render(wrap(ui));
-  return { ...result, rerender: (next: ReactElement) => result.rerender(wrap(next)) };
+  return { ...result, queryClient, rerender: (next: ReactElement) => result.rerender(wrap(next)) };
 }

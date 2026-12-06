@@ -9,7 +9,7 @@ import { useCheckout } from './useCheckout';
 
 export function CheckoutPage() {
   const checkout = useCheckout();
-  const { quote, problem } = checkout;
+  const { quote, quoteError } = checkout;
 
   return (
     <>
@@ -20,8 +20,8 @@ export function CheckoutPage() {
         <Grid gap="lg">
           <Grid.Col span={{ base: 12, md: 7 }}>
             {quote.data && <OrderLinesTable lines={quote.data.lines} currency={quote.data.currency} />}
-            {!quote.data && !problem && <LoadingState label="Updating prices" />}
-            {problem && <ProblemAlert error={problem} onRetry={checkout.refetchQuote} onRemoveProduct={checkout.basket.remove} />}
+            {!quote.data && !quoteError && <LoadingState label="Updating prices" />}
+            {quoteError && <ProblemAlert error={quoteError} onRetry={checkout.refetchQuote} onRemoveProduct={checkout.basket.remove} />}
           </Grid.Col>
           <Grid.Col span={{ base: 12, md: 5 }}>
             <CheckoutSummary checkout={checkout} />

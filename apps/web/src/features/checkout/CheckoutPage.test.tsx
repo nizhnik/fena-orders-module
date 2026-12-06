@@ -173,4 +173,68 @@ describe('CheckoutPage', () => {
     await userEvent.clear(screen.getByLabelText(/^Email/));
     expect(screen.getByRole('button', { name: 'Place order' })).toBeDisabled();
   });
+
+  it('places the order with the coupon and the discounted total', async () => {
+    const discounted = quoteOf(4426, { couponCode: 'SAVE10', couponBp: 1000, discountMinor: 400 });
+    const api = stubApi((url, init) => {
+      if (!url.endsWith('/orders/quote')) return ok(order);
+      return (init?.body as string).includes('SAVE10') ? ok(discounted) : ok(quoteOf(4918));
+    });
+    renderPage();
+    await screen.findByLabelText('Price summary');
+    await userEvent.click(screen.getByRole('button', { name: 'Have a coupon?' }));
+    await userEvent.click(screen.getByRole('button', { name: /SAVE10/ }));
+    await screen.findByText(/You save/);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Place order' })).toBeEnabled());
+    await userEvent.click(screen.getByRole('button', { name: 'Place order' }));
+    await screen.findByText('Order page');
+    expect(bodyOf(api.calls('/orders').at(-1))).toMatchObject({ couponCode: 'SAVE10', expectedTotalMinor: 4426 });
+  });
+
+  it('Retry on an order error resubmits with the same key; a quote error still shows', async () => {
+    let attempt = 0;
+    const api = stubApi((url) => {
+      if (url.endsWith('/orders/quote')) return ok(quoteOf(4918));
+      attempt += 1;
+      return attempt === 1 ? failure('INTERNAL', 500) : ok(order);
+    });
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Place order' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    await screen.findByText('Order page');
+    const [first, second] = api.calls('/orders');
+    expect(keyOf(first)).toBe(keyOf(second));
+    expect(api.calls('/orders/quote')).toHaveLength(1);
+  });
+
+  it('shows a quote error even when an order error exists', async () => {
+    let quotes = 0;
+    stubApi((url) => {
+      if (url.endsWith('/orders/quote')) { quotes += 1; return quotes === 1 ? ok(quoteOf(4918)) : failure('OUT_OF_STOCK', 409, { productId: 'p1', productName: 'Desk lamp' }); }
+      return failure('INTERNAL', 500);
+    });
+    const { queryClient } = renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Place order' }));
+    await screen.findByText('Something went wrong on our side.');
+    await queryClient.invalidateQueries({ queryKey: ['quote'] });
+    expect(await screen.findByText('Desk lamp is out of stock.')).toBeInTheDocument();
+  });
+
+  it('uses a new idempotency key after the email is edited', async () => {
+    let attempt = 0;
+    const api = stubApi((url) => {
+      if (url.endsWith('/orders/quote')) return ok(quoteOf(4918));
+      attempt += 1;
+      if (attempt === 1) throw new TypeError('offline');
+      return ok(order);
+    });
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Place order' }));
+    await screen.findByText('We could not reach the server.');
+    await userEvent.type(screen.getByLabelText(/^Email/), 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'Place order' }));
+    await screen.findByText('Order page');
+    const [first, second] = api.calls('/orders');
+    expect(keyOf(first)).not.toBe(keyOf(second));
+  });
 });

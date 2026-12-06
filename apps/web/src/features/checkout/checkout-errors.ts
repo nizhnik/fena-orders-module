@@ -1,7 +1,8 @@
+import { isCouponErrorCode } from '@fena/contracts';
 import { ApiError } from '../../api/client';
 
 export const isCouponError = (error: unknown): error is ApiError =>
-  error instanceof ApiError && error.code.startsWith('COUPON_');
+  error instanceof ApiError && isCouponErrorCode(error.code);
 
 export const hasCode = (error: unknown, code: ApiError['code']): error is ApiError =>
   error instanceof ApiError && error.code === code;
