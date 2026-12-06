@@ -74,4 +74,38 @@ describe('queue.send in transaction', () => {
     expect((await jobsFor(a)).rows).toHaveLength(1);
     expect((await jobsFor(b)).rows).toHaveLength(1);
   });
+
+  describe('notification.send dedupe', () => {
+    const sendNotification = (notificationId: string) =>
+      withTransaction(testDb.db, (trx) => deps.queue.send(trx, 'notification.send', { notificationId }));
+    const countFor = async (notificationId: string) =>
+      (
+        await sql<{ id: string }>`
+          SELECT id FROM pgboss.job WHERE data->>'notificationId' = ${notificationId}`.execute(testDb.db)
+      ).rows.length;
+
+    it('keeps one queued job for the same notificationId', async () => {
+      const id = randomUUID();
+      await sendNotification(id);
+      await sendNotification(id);
+      expect(await countFor(id)).toBe(1);
+    });
+
+    it('queues one job per distinct notificationId', async () => {
+      const a = randomUUID();
+      const b = randomUUID();
+      await sendNotification(a);
+      await sendNotification(b);
+      expect(await countFor(a)).toBe(1);
+      expect(await countFor(b)).toBe(1);
+    });
+
+    it('accepts a new job once the previous one has completed', async () => {
+      const id = randomUUID();
+      await sendNotification(id);
+      await sql`UPDATE pgboss.job SET state = 'completed' WHERE data->>'notificationId' = ${id}`.execute(testDb.db);
+      await sendNotification(id);
+      expect(await countFor(id)).toBe(2);
+    });
+  });
 });

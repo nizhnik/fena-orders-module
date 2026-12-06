@@ -7,8 +7,12 @@
  * - Queue policies: `standard` does not dedupe on singletonKey; `short` allows one *queued* job per
  *   (name, singletonKey) (unique index on COALESCE(singleton_key,'') for state=created), with
  *   ON CONFLICT DO NOTHING, so a duplicate send is silently dropped.
- * Decision: `order.expire` uses policy `short` and Queue.send defaults its singletonKey to the orderId
- * (otherwise every keyless job would collide on the '' key). Other queues stay `standard`.
+ * Decision: exactly two queues dedupe, both with policy `short` and a singletonKey that Queue.send
+ * defaults to the entity id (a keyless job would collide on the '' key):
+ *   - `order.expire`      -> key = orderId        (one pending expiry per order)
+ *   - `notification.send` -> key = notificationId (a resend must not duplicate an in-flight send;
+ *                            once the job leaves `created` a new one is accepted)
+ * `refund.process`, the DLQs and cron queues stay `standard` (singletonKey is ignored there).
  */
 import { PgBoss, fromKysely } from 'pg-boss';
 import type { Trx } from '../db/database.js';
@@ -42,7 +46,7 @@ const RETRIED_WITH_DLQ = {
 const QUEUE_OPTIONS: ReadonlyArray<readonly [QueueName, Parameters<PgBoss['createQueue']>[1]]> = [
   [QUEUES.notificationSendDlq, {}],
   [QUEUES.refundProcessDlq, {}],
-  [QUEUES.notificationSend, { ...RETRIED_WITH_DLQ, deadLetter: QUEUES.notificationSendDlq }],
+  [QUEUES.notificationSend, { ...RETRIED_WITH_DLQ, policy: 'short', deadLetter: QUEUES.notificationSendDlq }],
   [QUEUES.refundProcess, { ...RETRIED_WITH_DLQ, deadLetter: QUEUES.refundProcessDlq }],
   [QUEUES.orderExpire, { policy: 'short', retryLimit: 5, retryBackoff: true }],
   [QUEUES.orderSweepExpired, {}],
@@ -55,11 +59,16 @@ export async function ensureQueues(boss: PgBoss, overrides: QueueOverrides = {})
   }
 }
 
+function defaultSingletonKey<N extends keyof JobPayloads>(name: N, data: JobPayloads[N]): string | undefined {
+  if (name === QUEUES.orderExpire) return (data as JobPayloads['order.expire']).orderId;
+  if (name === QUEUES.notificationSend) return (data as JobPayloads['notification.send']).notificationId;
+  return undefined;
+}
+
 export function createQueue(boss: PgBoss): Queue {
   return {
     async send(trx, name, data, options = {}) {
-      const singletonKey =
-        options.singletonKey ?? (name === QUEUES.orderExpire ? (data as JobPayloads['order.expire']).orderId : undefined);
+      const singletonKey = options.singletonKey ?? defaultSingletonKey(name, data);
       await boss.send(name, data, { ...options, singletonKey, db: fromKysely(trx) });
     },
   };
