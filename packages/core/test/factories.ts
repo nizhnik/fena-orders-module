@@ -8,6 +8,8 @@ import type {
 
 const shortId = () => randomUUID().slice(0, 8);
 const VAT_RATE_BP = 2000;
+/** Payment statuses that imply the money arrived, so the fixture sets `paid_at`. */
+const PAID_PAYMENT_STATUSES: PaymentStatus[] = ['paid', 'refund_pending', 'refund_failed', 'refunded'];
 
 export async function createCustomer(
   db: Db,
@@ -82,7 +84,7 @@ export async function createOrderFixture(db: Db, input: OrderFixtureInput): Prom
     order_status: orderStatus,
     payment_status: paymentStatus,
     expires_at: input.expiresAt ?? new Date(now.getTime() + 10 * 60_000),
-    paid_at: orderStatus === 'confirmed' || paymentStatus === 'refunded' ? now : null,
+    paid_at: PAID_PAYMENT_STATUSES.includes(paymentStatus) ? now : null,
     cancelled_at: orderStatus === 'cancelled' ? now : null,
   }).returningAll().executeTakeFirstOrThrow();
   await db.insertInto('order_lines').values(lines.map((l) => ({ ...l, order_id: order.id }))).execute();
