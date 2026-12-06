@@ -1,0 +1,59 @@
+apps/worker/src/main.ts
+  s_3a53923afca62e::t_7207daf5432318 1-35
+apps/worker/src/handlers/expire-order.ts
+  s_3a53923afca62e::t_7207daf5432318 1-6
+apps/worker/src/handlers/notification-dlq.ts
+  s_3a53923afca62e::t_7207daf5432318 1-8
+apps/worker/src/handlers/send-notification.ts
+  s_3a53923afca62e::t_7207daf5432318 1-7
+packages/core/src/shared/queue.ts
+  s_3a53923afca62e::t_0d5a68c2d43fed 68-69
+  s_3a53923afca62e::t_159fd5c54cee30 70
+  s_3a53923afca62e::t_80264aa1ee83df 33-41,65-67,71-73
+apps/worker/package.json
+  s_3a53923afca62e::t_4ba058bd167f9d 1-20
+apps/worker/src/handlers/purge-idempotency-keys.ts
+  s_3a53923afca62e::t_7207daf5432318 1-16
+packages/core/src/shared/build-deps.ts
+  s_3a53923afca62e::t_80264aa1ee83df 1-24
+apps/worker/src/handlers/sweep-expired-orders.ts
+  s_3a53923afca62e::t_7207daf5432318 1-6
+packages/core/src/index.ts
+  s_3a53923afca62e::t_159fd5c54cee30 12
+apps/worker/vitest.config.ts
+  s_3a53923afca62e::t_4ba058bd167f9d 1-5
+apps/worker/src/handlers/process-refund.ts
+  s_3a53923afca62e::t_7207daf5432318 1-7
+apps/api/src/server.ts
+  s_3a53923afca62e::t_80264aa1ee83df 1,5,8-10,13
+apps/worker/src/register-queues.ts
+  s_3a53923afca62e::t_7207daf5432318 1-40
+apps/worker/tsconfig.json
+  s_3a53923afca62e::t_4ba058bd167f9d 1-4
+apps/worker/test/worker.test.ts
+  s_3a53923afca62e::t_4ba058bd167f9d 1-2,5-31,37-107
+  s_3a53923afca62e::t_30ea0d731693d0 3-4,32-36
+apps/worker/src/handlers/refund-dlq.ts
+  s_3a53923afca62e::t_7207daf5432318 1-6
+packages/core/src/shared/queue.test.ts
+  s_3a53923afca62e::t_ca4e81017be638 8,113-119
+  s_3a53923afca62e::t_8db3401f9b0668 120-121
+pnpm-lock.yaml
+  s_3a53923afca62e::t_d00fa6e310bff7 250-265
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c18830ebb42a76b181efae236019bfc937502da3",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
