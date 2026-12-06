@@ -1,27 +1,16 @@
-import {
-  createBoss, createDb, createLogger, createQueue, createSimulatedPaymentProvider, createSimulatedRefundProvider,
-  createSmtpMailer, ensureQueues, getDevSettings, loadConfig, systemClock, withFailureInjection, type Deps,
-  type DevSettings,
-} from '@fena/core';
+import { buildDeps, createBoss, ensureQueues, loadConfig, type Deps } from '@fena/core';
 import type { PgBoss } from 'pg-boss';
 import { buildApp } from './app.js';
 
-/** Real adapters. The API only enqueues jobs (boss.start for send); it never calls boss.work. */
+/** The API only enqueues jobs (boss.start for send); it never calls boss.work. */
 async function createDeps(): Promise<Deps & { boss: PgBoss }> {
   const config = loadConfig(process.env);
-  const logger = createLogger(config);
-  const db = createDb(config.databaseUrl);
-  const boss = createBoss(config);
-  boss.on('error', (err) => logger.error({ err }, 'pg-boss error'));
+  const boss = createBoss(config, { role: 'api' });
+  const deps = buildDeps(config, boss);
+  boss.on('error', (err) => deps.logger.error({ err }, 'pg-boss error'));
   await boss.start();
   await ensureQueues(boss);
-  const devRate = (key: keyof DevSettings) => async () => (await getDevSettings(db))[key];
-  return {
-    db, clock: systemClock, queue: createQueue(boss), logger, config, boss,
-    mailer: withFailureInjection(createSmtpMailer(config), devRate('emailFailureRate')),
-    paymentProvider: createSimulatedPaymentProvider(),
-    refundProvider: createSimulatedRefundProvider(devRate('refundFailureRate')),
-  };
+  return { ...deps, boss };
 }
 
 async function main(): Promise<void> {

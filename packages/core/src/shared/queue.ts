@@ -30,8 +30,15 @@ export interface Queue {
 
 export type QueueOverrides = Partial<Record<QueueName, { retryLimit?: number; retryDelay?: number }>>;
 
-export function createBoss(config: Config): PgBoss {
-  return new PgBoss({ connectionString: config.databaseUrl, schema: 'pgboss' });
+/**
+ * The worker runs pg-boss supervision (maintenance, monitoring) and cron scheduling; the API only
+ * enqueues jobs, so it turns both off.
+ */
+export function createBoss(config: Config, options: { role?: 'api' | 'worker' } = {}): PgBoss {
+  const supervised = (options.role ?? 'worker') === 'worker';
+  return new PgBoss({
+    connectionString: config.databaseUrl, schema: 'pgboss', supervise: supervised, schedule: supervised,
+  });
 }
 
 const RETRIED_WITH_DLQ = {
@@ -55,7 +62,15 @@ const QUEUE_OPTIONS: ReadonlyArray<readonly [QueueName, Parameters<PgBoss['creat
 
 export async function ensureQueues(boss: PgBoss, overrides: QueueOverrides = {}): Promise<void> {
   for (const [name, options] of QUEUE_OPTIONS) {
-    await boss.createQueue(name, { ...options, ...overrides[name] });
+    const merged = { ...options, ...overrides[name] };
+    if (await boss.getQueue(name)) {
+      // Queue policy is immutable; every other option is re-applied so config changes take effect on bootstrap.
+      const updatable = { ...merged };
+      delete updatable.policy;
+      if (Object.keys(updatable).length > 0) await boss.updateQueue(name, updatable);
+    } else {
+      await boss.createQueue(name, merged);
+    }
   }
 }
 

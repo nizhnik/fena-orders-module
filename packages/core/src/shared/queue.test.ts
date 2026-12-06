@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startTestDb, type TestDb } from '../../test/db.js';
 import { createTestDeps } from '../../test/deps.js';
 import type { Deps } from './deps.js';
+import { ensureQueues } from './queue.js';
 import { withTransaction } from './transaction.js';
 
 let testDb: TestDb;
@@ -107,5 +108,14 @@ describe('queue.send in transaction', () => {
       await sendNotification(id);
       expect(await countFor(id)).toBe(2);
     });
+  });
+});
+
+describe('ensureQueues', () => {
+  it('applies changed options to a queue that already exists', async () => {
+    await ensureQueues(deps.boss, { 'refund.process': { retryLimit: 2 } });
+    expect((await deps.boss.getQueue('refund.process'))?.retryLimit).toBe(2);
+    await ensureQueues(deps.boss);
+    expect((await deps.boss.getQueue('refund.process'))?.retryLimit).toBe(5);
   });
 });

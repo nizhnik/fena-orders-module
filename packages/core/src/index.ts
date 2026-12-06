@@ -9,6 +9,7 @@ export * from './shared/logger.js';
 export * from './shared/queue-names.js';
 export * from './shared/queue.js';
 export * from './shared/deps.js';
+export * from './shared/build-deps.js';
 export * from './shared/ports.js';
 export { withTransaction } from './shared/transaction.js';
 
