@@ -1,0 +1,28 @@
+CLAUDE.md
+  s_3a53923afca62e::t_e366b10a469c2a 1-47
+docs/superpowers/specs/2026-12-06-orders-module-design.md
+  s_3a53923afca62e::t_d6d61761969593 71,117-119,132,136,143,162-163,234,237,240,246
+  s_3a53923afca62e::t_d3422f3ff8285d 319-330
+  s_3a53923afca62e::t_559f5989a6c3e8 1-70,72-116,120-131,133-135,137-142,144-161,164-233,235-236,238-239,241-245,247-318,331-349
+  s_3a53923afca62e::t_b801dcbdb8e960 350-354
+docs/glossary.md
+  s_3a53923afca62e::t_8d9430806cf107 1-39,41-79
+  s_3a53923afca62e::t_d6d61761969593 40
+  s_3a53923afca62e::t_1a6dc8bb476716 80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1895acee6f460514c9eacf653c4e610ca6f81168",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
