@@ -1,5 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
-import { OrderDetailPage, OrdersPage } from '../features/placeholders/Placeholders';
+import { DevPanel } from '../features/dev/DevPanel';
+import { OrderDetailPage } from '../features/orders/OrderDetailPage';
+import { OrdersPage } from '../features/orders/OrdersPage';
 import { CheckoutPage } from '../features/checkout/CheckoutPage';
 import { ProductsPage } from '../features/shop/ProductsPage';
 import { AppLayout } from './AppLayout';
@@ -7,7 +9,7 @@ import { HomeRoute, RequireSession } from './RouteGuards';
 
 export const routes: RouteObject[] = [
   {
-    element: <AppLayout />,
+    element: <AppLayout devPanel={<DevPanel />} />,
     children: [
       { path: '/', element: <HomeRoute /> },
       {

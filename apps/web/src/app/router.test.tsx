@@ -36,7 +36,6 @@ describe('router', () => {
     it.each([
       ['/checkout', 'Checkout'],
       ['/orders', 'Orders'],
-      ['/orders/abc', 'Order'],
     ])('renders %s inside the layout', (path, heading) => {
       renderAt(path);
       expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();

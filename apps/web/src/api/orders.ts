@@ -2,8 +2,9 @@ import {
   OrderDetailDto, OrderListResponse, QuoteDto,
   type CreateOrderRequest, type OrderListQuery, type PaymentOutcome, type QuoteRequest,
 } from '@fena/contracts';
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { apiRequest } from './client';
+import { orderPollInterval } from './order-polling';
 import { queryKeys } from './query-keys';
 
 type Keyed<T> = T & { idempotencyKey: string };
@@ -25,18 +26,21 @@ export function useQuote(request: QuoteRequest | null) {
   });
 }
 
-export function useOrders(filters: Partial<OrderListQuery> = {}) {
-  return useQuery({
+export function useOrdersInfinite(filters: Omit<Partial<OrderListQuery>, 'cursor'> = {}) {
+  return useInfiniteQuery({
     queryKey: queryKeys.orderList(filters),
-    queryFn: () => apiRequest(`/orders${toQueryString(filters)}`, { schema: OrderListResponse }),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      apiRequest(`/orders${toQueryString({ ...filters, cursor: pageParam })}`, { schema: OrderListResponse }),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
 
-export function useOrder(id: string, refetchInterval?: number | false) {
+export function useOrder(id: string) {
   return useQuery({
     queryKey: queryKeys.order(id),
     queryFn: () => apiRequest(`/orders/${id}`, { schema: OrderDetailDto }),
-    refetchInterval,
+    refetchInterval: (query) => orderPollInterval(query.state.data),
   });
 }
 
