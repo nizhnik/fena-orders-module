@@ -1,0 +1,21 @@
+packages/core/src/modules/orders/domain/pricing.ts
+  s_3a53923afca62e::t_1521512c36e063 1-71
+packages/core/src/modules/orders/domain/pricing.test.ts
+  s_3a53923afca62e::t_9c701e5deeaa61 1-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "70ad78e845a4266ebee8cf324dc92cd6ee772920",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
