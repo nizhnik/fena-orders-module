@@ -1,0 +1,94 @@
+packages/contracts/src/contracts.test.ts
+  s_3a53923afca62e::t_2dc9f76b74e4c9 2,4-5,33-45
+  s_3a53923afca62e::t_b289268c790f67 3,6-7,32,46-56
+packages/contracts/src/schemas/quote.ts
+  s_3a53923afca62e::t_806bbcf2ecd58b 22-28,36,38,40-44
+apps/api/test/platform.test.ts
+  s_3a53923afca62e::t_7e53222f1d8791 1-103
+apps/api/src/plugins/request-context.ts
+  s_3a53923afca62e::t_10bd71b01014fa 1-39
+packages/core/src/modules/dev/use-cases/simulate-late-approval.ts
+  s_3a53923afca62e::t_a7cdcafe312ba5 1-21
+packages/core/src/modules/dev/use-cases/force-expire.ts
+  s_3a53923afca62e::t_a7cdcafe312ba5 1-14
+packages/core/src/modules/dev/use-cases/dev-use-cases.test.ts
+  s_3a53923afca62e::t_c8523dcd3fff05 1-74
+packages/core/src/modules/idempotency/idempotency.repository.test.ts
+  s_3a53923afca62e::t_c8523dcd3fff05 1-41
+apps/api/tsconfig.json
+  s_3a53923afca62e::t_3a01650d365189 1-4
+packages/contracts/src/schemas/products.ts
+  s_3a53923afca62e::t_806bbcf2ecd58b 11-12
+packages/core/src/index.ts
+  s_3a53923afca62e::t_053afa4c02873d 1-3,13-63
+apps/api/src/server.ts
+  s_3a53923afca62e::t_76132deb32633b 1-55
+apps/api/vitest.config.ts
+  s_3a53923afca62e::t_3a01650d365189 1-5
+packages/core/src/modules/orders/orders.repository.ts
+  s_3a53923afca62e::t_a7cdcafe312ba5 91-97
+apps/api/test/session.test.ts
+  s_3a53923afca62e::t_666ed41f7f9197 44-45
+  s_3a53923afca62e::t_a5c9d262d88a37 1-43,46-74
+apps/api/package.json
+  s_3a53923afca62e::t_2d894bf7a67eab 7-8,25-27
+  s_3a53923afca62e::t_3a01650d365189 1-6,9-24,28-29
+packages/core/package.json
+  s_3a53923afca62e::t_053afa4c02873d 7-8
+apps/api/test/orders.test.ts
+  s_3a53923afca62e::t_240bb34b49005c 1-55,57-151
+  s_3a53923afca62e::t_5e7cb3faabc54f 56
+apps/api/src/plugins/health.ts
+  s_3a53923afca62e::t_10bd71b01014fa 1-25
+apps/api/src/app.ts
+  s_3a53923afca62e::t_6b9464b4868740 2,18-19
+  s_3a53923afca62e::t_d92e8dfc97925c 1,3-17,20-37
+packages/core/test/index.ts
+  s_3a53923afca62e::t_053afa4c02873d 1-5
+packages/contracts/src/schemas/orders.ts
+  s_3a53923afca62e::t_806bbcf2ecd58b 20,47,58-59,72,91,93,95-98
+apps/api/src/plugins/errors.ts
+  s_3a53923afca62e::t_10bd71b01014fa 1-47
+apps/api/src/routes/dev.ts
+  s_3a53923afca62e::t_d92e8dfc97925c 1-31
+packages/core/src/modules/idempotency/idempotency.repository.ts
+  s_3a53923afca62e::t_a7cdcafe312ba5 1-31
+apps/api/src/plugins/idempotency.ts
+  s_3a53923afca62e::t_10bd71b01014fa 1-79
+apps/api/src/lib/canonical-json.ts
+  s_3a53923afca62e::t_10bd71b01014fa 1-13
+apps/api/src/routes/session.ts
+  s_3a53923afca62e::t_d92e8dfc97925c 1-11
+packages/contracts/src/schemas/dev.ts
+  s_3a53923afca62e::t_806bbcf2ecd58b 1-12
+apps/api/src/routes/products.ts
+  s_3a53923afca62e::t_d92e8dfc97925c 1-11
+apps/api/test/support.ts
+  s_3a53923afca62e::t_a5c9d262d88a37 1-58
+packages/contracts/src/index.ts
+  s_3a53923afca62e::t_806bbcf2ecd58b 7
+packages/contracts/src/schemas/session.ts
+  s_3a53923afca62e::t_806bbcf2ecd58b 11,25
+apps/api/src/routes/orders.ts
+  s_3a53923afca62e::t_d92e8dfc97925c 1-80
+apps/api/src/plugins/security.ts
+  s_3a53923afca62e::t_10bd71b01014fa 1-24
+pnpm-lock.yaml
+  s_3a53923afca62e::t_0b627f3f038cb3 205-248,304-459,499-531,598-601,867-869,880-887,891-893,935-937,1053-1056,1093-1096,1128-1132,1201-1203,1213-1215,1219-1244,1257-1260,1307-1310,1335-1342,1368-1374,1378-1380,1399-1401,1566-1568,1734-1741,1746-1752,1767-1770,1778-1780,1790-1792,1904-1907,1914-1918,2115-2192,2227-2278,2350-2351,2583,2590,2598-2599,2606-2609,2617-2623,2670-2674,2784-2785,2817-2818,2857-2885,2970-2971,2978-2986,2989-3028,3037-3042,3089-3090,3105-3108,3129-3140,3143-3144,3162-3168,3281-3282,3476-3479,3482-3485,3516-3519,3524-3525,3533-3534,3695-3696,3701-3706,3743,3752,3755,3758,3761,3772
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "479a67d8e36f33903f4d4d257cfb28664735ddca",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
