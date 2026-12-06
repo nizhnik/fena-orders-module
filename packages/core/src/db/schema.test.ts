@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
+import { OrderStatus, PaymentStatus } from '@fena/contracts';
 import { startTestDb, resetDb } from '../../test/db.js';
 import { createCustomer, createOrderFixture, createProduct } from '../../test/factories.js';
 import { seed } from './seed/seed.js';
@@ -18,18 +19,25 @@ beforeEach(async () => {
   await resetDb(db);
 });
 
-async function insertRawOrder(customerId: string, orderStatus: string, paymentStatus: string) {
-  return sql`INSERT INTO orders (customer_id, customer_email, delivery_country, currency, vat_rate_bp,
-      subtotal_minor, discount_minor, net_minor, vat_minor, total_minor, order_status, payment_status, expires_at)
-    VALUES (${customerId}, 'x@example.com', 'GB', 'GBP', 2000, 100, 0, 100, 20, 120,
-      ${orderStatus}, ${paymentStatus}, now() + interval '10 minutes')`.execute(db);
-}
-
 describe('schema', () => {
-  it('rejects an invalid (order_status, payment_status) pair', async () => {
+  const ALLOWED = new Set([
+    'pending/awaiting', 'confirmed/paid', 'confirmed/refund_pending', 'confirmed/refund_failed',
+    'cancelled/expired', 'cancelled/cancelled', 'cancelled/refund_pending', 'cancelled/refund_failed',
+    'cancelled/refunded',
+  ]);
+  const combos = OrderStatus.options.flatMap((o) => PaymentStatus.options.map((p) => [o, p] as const));
+
+  it.each(combos)('order_payment_status_pair for (%s, %s)', async (orderStatus, paymentStatus) => {
     const c = await createCustomer(db);
-    await expect(insertRawOrder(c.id, 'pending', 'paid')).rejects.toMatchObject({ code: '23514' });
-    await expect(insertRawOrder(c.id, 'pending', 'awaiting')).resolves.toBeDefined();
+    const p = await createProduct(db);
+    const attempt = createOrderFixture(db, {
+      customerId: c.id,
+      lines: [{ productId: p.id, quantity: 1, unitPriceMinor: 1000 }],
+      orderStatus,
+      paymentStatus,
+    });
+    if (ALLOWED.has(`${orderStatus}/${paymentStatus}`)) await expect(attempt).resolves.toBeDefined();
+    else await expect(attempt).rejects.toMatchObject({ code: '23514' });
   });
 
   it('rejects inconsistent totals', async () => {
