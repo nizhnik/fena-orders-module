@@ -1,0 +1,21 @@
+packages/core/src/shared/queue.test.ts
+  s_3a53923afca62e::t_66d08d2e5ef3c6 77-110
+packages/core/src/shared/queue.ts
+  s_3a53923afca62e::t_4b8d0990dac9fc 10-15,49,62-67,71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5055af80548f55e4836648db5d6cfafac4c2abf0",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
