@@ -88,3 +88,10 @@ export async function insertPendingOrder(
   }))).execute();
   return { id: order.id, expiresAt: order.expires_at };
 }
+
+/** Dev tooling: moves an awaiting order's expiry to DB `now()`; other orders are left as they are. */
+export async function setExpiresAtNowIfAwaiting(db: Db | Trx, orderId: string): Promise<void> {
+  await db.updateTable('orders').set({ expires_at: sql`now()`, updated_at: sql`now()` })
+    .where('id', '=', orderId).where('payment_status', '=', 'awaiting')
+    .execute();
+}

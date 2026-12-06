@@ -4,3 +4,4 @@ export * from './schemas/session.js';
 export * from './schemas/products.js';
 export * from './schemas/quote.js';
 export * from './schemas/orders.js';
+export * from './schemas/dev.js';

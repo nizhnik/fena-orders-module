@@ -8,7 +8,7 @@ export const CouponDto = z
   .object({
     code: z.string(),
     expired: z.boolean(),
-    discountBp: z.number(),
+    discountBp: z.number().int(),
     category: Category.nullable(),
     available: z.boolean(),
   })
@@ -22,7 +22,7 @@ export const CustomerDto = z
     email: z.string(),
     deliveryCountry: DeliveryCountry,
     orderCurrency: Currency,
-    vatRateBp: z.number(),
+    vatRateBp: z.number().int(),
     coupons: z.array(CouponDto),
   })
   .strict();

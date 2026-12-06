@@ -17,7 +17,7 @@ export const OrderSummaryDto = z
     reference: z.string(),
     createdAt: z.string(),
     currency: Currency,
-    totalMinor: z.number(),
+    totalMinor: z.number().int(),
     orderStatus: OrderStatus,
     paymentStatus: PaymentStatus,
   })
@@ -44,7 +44,7 @@ export const PaymentAttemptDto = z
     id: z.string(),
     outcome: PaymentOutcome,
     declineReason: z.string().nullable(),
-    amountMinor: z.number(),
+    amountMinor: z.number().int(),
     late: z.boolean(),
     createdAt: z.string(),
   })
@@ -55,8 +55,8 @@ export const RefundDto = z
   .object({
     id: z.string(),
     status: RefundStatus,
-    amountMinor: z.number(),
-    attempts: z.number(),
+    amountMinor: z.number().int(),
+    attempts: z.number().int(),
     failureReason: z.string().nullable(),
     requestedAt: z.string(),
     completedAt: z.string().nullable(),
@@ -69,7 +69,7 @@ export const NotificationDto = z
     id: z.string(),
     type: NotificationType,
     status: NotificationStatus,
-    attempts: z.number(),
+    attempts: z.number().int(),
     lastError: z.string().nullable(),
     sentAt: z.string().nullable(),
   })
@@ -88,14 +88,14 @@ export type OrderEventDto = z.infer<typeof OrderEventDto>;
 
 export const OrderDetailDto = OrderSummaryDto.extend({
   deliveryCountry: DeliveryCountry,
-  vatRateBp: z.number(),
+  vatRateBp: z.number().int(),
   couponCode: z.string().nullable(),
-  couponBp: z.number().nullable(),
+  couponBp: z.number().int().nullable(),
   lines: z.array(QuoteLineDto),
-  subtotalMinor: z.number(),
-  discountMinor: z.number(),
-  netMinor: z.number(),
-  vatMinor: z.number(),
+  subtotalMinor: z.number().int(),
+  discountMinor: z.number().int(),
+  netMinor: z.number().int(),
+  vatMinor: z.number().int(),
   expiresAt: z.string(),
   paidAt: z.string().nullable(),
   cancelledAt: z.string().nullable(),

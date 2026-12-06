@@ -19,13 +19,13 @@ export const QuoteLineDto = z
     productId: z.string(),
     productName: z.string(),
     category: Category.nullable(),
-    unitPriceMinor: z.number(),
-    quantity: z.number(),
-    subtotalMinor: z.number(),
-    discountMinor: z.number(),
-    netMinor: z.number(),
-    vatMinor: z.number(),
-    totalMinor: z.number(),
+    unitPriceMinor: z.number().int(),
+    quantity: z.number().int(),
+    subtotalMinor: z.number().int(),
+    discountMinor: z.number().int(),
+    netMinor: z.number().int(),
+    vatMinor: z.number().int(),
+    totalMinor: z.number().int(),
   })
   .strict();
 export type QuoteLineDto = z.infer<typeof QuoteLineDto>;
@@ -33,15 +33,15 @@ export type QuoteLineDto = z.infer<typeof QuoteLineDto>;
 export const QuoteDto = z
   .object({
     currency: Currency,
-    vatRateBp: z.number(),
+    vatRateBp: z.number().int(),
     couponCode: z.string().nullable(),
-    couponBp: z.number().nullable(),
+    couponBp: z.number().int().nullable(),
     lines: z.array(QuoteLineDto),
-    subtotalMinor: z.number(),
-    discountMinor: z.number(),
-    netMinor: z.number(),
-    vatMinor: z.number(),
-    totalMinor: z.number(),
+    subtotalMinor: z.number().int(),
+    discountMinor: z.number().int(),
+    netMinor: z.number().int(),
+    vatMinor: z.number().int(),
+    totalMinor: z.number().int(),
   })
   .strict();
 export type QuoteDto = z.infer<typeof QuoteDto>;

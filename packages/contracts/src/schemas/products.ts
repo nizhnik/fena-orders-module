@@ -8,8 +8,8 @@ export const ProductDto = z
     shortDescription: z.string(),
     category: Category.nullable(),
     currency: Currency,
-    priceMinor: z.number().nullable(),
-    inStock: z.number(),
+    priceMinor: z.number().int().nullable(),
+    inStock: z.number().int(),
     availability: Availability,
   })
   .strict();
