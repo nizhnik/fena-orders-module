@@ -1,0 +1,73 @@
+apps/web/src/api/order-polling.ts
+  s_3a53923afca62e::t_5bd9a00ecaa15e 1-11
+apps/web/src/features/dev/DevPanel.tsx
+  s_3a53923afca62e::t_f77dc5ceeef52d 1-45
+apps/web/src/features/orders/OrderDetailPage.test.tsx
+  s_3a53923afca62e::t_2b616205f755e7 1-59,65-110,112-144
+  s_3a53923afca62e::t_889c25dd7a8b18 60-64
+  s_3a53923afca62e::t_69d28427f621cf 111
+apps/web/src/features/orders/useOrdersList.ts
+  s_3a53923afca62e::t_f77dc5ceeef52d 1-32
+apps/web/src/features/orders/useOrderDetail.ts
+  s_3a53923afca62e::t_e3f6ef6a4da5e0 1-10
+apps/web/src/features/orders/OrderDetailPage.tsx
+  s_3a53923afca62e::t_69d28427f621cf 1,20-22,48-55,57-60,64
+  s_3a53923afca62e::t_e3f6ef6a4da5e0 2-19,23-47,56,61-63,65
+apps/web/src/app/router.tsx
+  s_3a53923afca62e::t_f77dc5ceeef52d 2-4,12
+apps/web/src/features/orders/OrdersPage.test.tsx
+  s_3a53923afca62e::t_2b616205f755e7 1-61
+apps/web/src/features/dev/DevPanel.test.tsx
+  s_3a53923afca62e::t_2b616205f755e7 1-27,29,31-51
+  s_3a53923afca62e::t_889c25dd7a8b18 28,30
+apps/web/src/features/orders/PaymentPanel.tsx
+  s_3a53923afca62e::t_e3f6ef6a4da5e0 1-29
+apps/web/src/features/orders/OrderActions.tsx
+  s_3a53923afca62e::t_e3f6ef6a4da5e0 1-37
+apps/web/src/test/order-fixtures.ts
+  s_3a53923afca62e::t_2b616205f755e7 1-23
+apps/web/src/features/orders/NotificationStatus.tsx
+  s_3a53923afca62e::t_e3f6ef6a4da5e0 1-29
+apps/web/src/lib/event-presentation.ts
+  s_3a53923afca62e::t_69d28427f621cf 1
+  s_3a53923afca62e::t_e3f6ef6a4da5e0 19-23
+  s_3a53923afca62e::t_5bd9a00ecaa15e 2-18
+apps/web/src/features/orders/OrdersPage.tsx
+  s_3a53923afca62e::t_f77dc5ceeef52d 1-35
+apps/web/src/api/orders.ts
+  s_3a53923afca62e::t_5bd9a00ecaa15e 5,7,29-30,32-35,39,43
+apps/web/src/api/query-keys.ts
+  s_3a53923afca62e::t_02e01a9b546560 8
+apps/web/src/api/dev.ts
+  s_3a53923afca62e::t_5bd9a00ecaa15e 1-39
+apps/web/src/features/orders/useOrderIntent.ts
+  s_3a53923afca62e::t_e3f6ef6a4da5e0 1-33
+apps/web/src/features/orders/OrdersList.tsx
+  s_3a53923afca62e::t_f77dc5ceeef52d 1-62
+apps/web/src/features/orders/useReorder.ts
+  s_3a53923afca62e::t_e3f6ef6a4da5e0 1-15
+apps/web/src/features/orders/OrdersFilters.tsx
+  s_3a53923afca62e::t_f77dc5ceeef52d 1-22
+apps/web/src/api/order-polling.test.ts
+  s_3a53923afca62e::t_2b616205f755e7 1-19
+apps/web/src/features/orders/OrderTimeline.tsx
+  s_3a53923afca62e::t_e3f6ef6a4da5e0 1-17
+apps/web/src/features/orders/useOrderActions.ts
+  s_3a53923afca62e::t_e3f6ef6a4da5e0 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9dbc4bf2ec1fdc43202fdeab939dd68bb5387d97",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
