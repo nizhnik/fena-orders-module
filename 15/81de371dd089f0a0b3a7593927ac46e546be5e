@@ -1,0 +1,45 @@
+packages/core/src/modules/orders/orders.repository.ts
+  s_3a53923afca62e::t_0f5ff612bede68 24-25,27,29,31
+  s_3a53923afca62e::t_7dfeb0a9f6c49f 1-23,26,28,30,32-34
+packages/core/src/modules/orders/orders.repository.test.ts
+  s_3a53923afca62e::t_c6e96a2568de47 1-73
+packages/core/src/modules/orders/order-transitions.test.ts
+  s_3a53923afca62e::t_c6e96a2568de47 1-119,121-129,132-134
+  s_3a53923afca62e::t_8047bedf167e8d 120,130-131
+packages/core/src/modules/events/record-order-event.ts
+  s_3a53923afca62e::t_8c13d36b6a3c90 1-14
+packages/core/src/modules/catalog/catalog.repository.ts
+  s_3a53923afca62e::t_8c13d36b6a3c90 1-11
+packages/core/src/modules/customers/customers.repository.ts
+  s_3a53923afca62e::t_8c13d36b6a3c90 1-57
+packages/core/src/modules/stock/reservations.test.ts
+  s_3a53923afca62e::t_c6e96a2568de47 1-80
+packages/core/src/modules/coupons/redemptions.ts
+  s_3a53923afca62e::t_8c13d36b6a3c90 1-44
+packages/core/src/modules/stock/reservations.ts
+  s_3a53923afca62e::t_8c13d36b6a3c90 1-46
+packages/core/src/modules/orders/order-mapper.ts
+  s_3a53923afca62e::t_7dfeb0a9f6c49f 1-65
+packages/core/src/modules/orders/order-transitions.ts
+  s_3a53923afca62e::t_7dfeb0a9f6c49f 1-61
+packages/core/test/factories.ts
+  s_3a53923afca62e::t_0f5ff612bede68 11-12,87
+packages/core/src/modules/coupons/redemptions.test.ts
+  s_3a53923afca62e::t_c6e96a2568de47 1-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1581de371dd089f0a0b3a7593927ac46e546be5e",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
