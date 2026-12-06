@@ -1,0 +1,60 @@
+apps/api/src/migrate-cli.ts
+  s_3a53923afca62e::t_3479f0d55878ba 1-27
+Dockerfile
+  s_3a53923afca62e::t_9560f36d835501 1-52
+apps/web/src/vite-env.d.ts
+  s_3a53923afca62e::t_2ae2da0ac48a3d 1-6
+e2e/package.json
+  s_3a53923afca62e::t_844571ab267074 1-14
+apps/web/src/features/dev/DevPanel.tsx
+  s_3a53923afca62e::t_2ae2da0ac48a3d 12-18,21
+apps/web/src/features/dev/DevPanel.test.tsx
+  s_3a53923afca62e::t_2ae2da0ac48a3d 1,41
+  s_3a53923afca62e::t_4daf37f0ad19c2 23-26,36-40,42-52
+  s_3a53923afca62e::t_1715efca3b08a7 53
+e2e/support/shop.ts
+  s_3a53923afca62e::t_bd1858ea0a3dbe 1-26,28-52
+  s_3a53923afca62e::t_5f04ae38490a70 27
+.dockerignore
+  s_3a53923afca62e::t_9560f36d835501 1-9
+e2e/playwright.config.ts
+  s_3a53923afca62e::t_bd1858ea0a3dbe 1-22
+e2e/support/mailpit.ts
+  s_3a53923afca62e::t_bd1858ea0a3dbe 1-13
+package.json
+  s_3a53923afca62e::t_844571ab267074 9,12-13
+pnpm-workspace.yaml
+  s_3a53923afca62e::t_844571ab267074 4
+  s_3a53923afca62e::t_442170c8a80bd2 5-9
+e2e/checkout.spec.ts
+  s_3a53923afca62e::t_bd1858ea0a3dbe 1-47
+e2e/tsconfig.json
+  s_3a53923afca62e::t_bd1858ea0a3dbe 1-2,4-5
+  s_3a53923afca62e::t_00a41e514e06a0 3
+e2e/global-setup.ts
+  s_3a53923afca62e::t_bd1858ea0a3dbe 1-16
+docker-compose.yml
+  s_3a53923afca62e::t_32e62256ac57a4 1-15,18,34,44-99
+  s_3a53923afca62e::t_d95157add2a698 100
+apps/api/test/migrate-cli.test.ts
+  s_3a53923afca62e::t_e1235f1c07bb9c 1-17,19-21
+  s_3a53923afca62e::t_3479f0d55878ba 18
+pnpm-lock.yaml
+  s_3a53923afca62e::t_95e590ca56acc0 333-338,775-779,2020-2029,3011-3014,4216-4221
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b9491b7f5c5470b173d7c331ebc6d6a41c15b218",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
