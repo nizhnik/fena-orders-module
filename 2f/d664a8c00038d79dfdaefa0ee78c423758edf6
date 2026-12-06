@@ -1,0 +1,30 @@
+apps/web/src/components/ExpiryCountdown.test.tsx
+  s_3a53923afca62e::t_d91523be877222 30,33-40
+apps/web/src/components/ConfirmAction.test.tsx
+  s_3a53923afca62e::t_d91523be877222 17-21,25-30
+  s_3a53923afca62e::t_f1c4088e547c03 22,24
+  s_3a53923afca62e::t_c96cfc2e6630ac 31
+  s_3a53923afca62e::t_e4485038de9b83 1,23
+  s_3a53923afca62e::t_61ef1705a18181 32
+apps/web/src/components/ConfirmAction.tsx
+  s_3a53923afca62e::t_9b6f539a53ca6b 15-16,19,21-23,25-31,34-35,38-39
+  s_3a53923afca62e::t_e1649aed215a0f 3,17-18,20,24
+apps/web/src/test/render.tsx
+  s_3a53923afca62e::t_7e3cbeb662b3a9 9,12,14,16-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2fd664a8c00038d79dfdaefa0ee78c423758edf6",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
