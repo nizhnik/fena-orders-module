@@ -8,6 +8,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { PriceSummary } from '../../components/PriceSummary';
 import { BasketLineRow } from './BasketLineRow';
+import { lineLabels } from './line-labels';
 import { useBasket } from './useBasket';
 
 export const QUOTE_DEBOUNCE_MS = 300;
@@ -24,10 +25,7 @@ export function BasketDrawer({ opened, onClose }: BasketDrawerProps) {
   const quote = useQuote(request);
 
   const settled = debouncedLines === basket.lines;
-  const nameOf = (productId: string) =>
-    quote.data?.lines.find((line) => line.productId === productId)?.productName
-    ?? products.data?.items.find((item) => item.id === productId)?.name
-    ?? 'Product';
+  const { nameOf, isUnavailable } = lineLabels(products.data?.items, quote.data);
   const canCheckout = basket.count > 0 && settled && quote.isSuccess;
 
   const checkout = () => {
@@ -42,7 +40,7 @@ export function BasketDrawer({ opened, onClose }: BasketDrawerProps) {
       ) : (
         <Stack>
           {basket.lines.map((line) => (
-            <BasketLineRow key={line.productId} line={line} name={nameOf(line.productId)} onQuantity={basket.setQuantity} onRemove={basket.remove} />
+            <BasketLineRow key={line.productId} line={line} name={nameOf(line.productId)} unavailable={isUnavailable(line.productId)} onQuantity={basket.setQuantity} onRemove={basket.remove} />
           ))}
           <Divider />
           {quote.error && settled ? <ErrorAlert error={quote.error} onRetry={() => void quote.refetch()} />

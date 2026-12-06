@@ -1,19 +1,20 @@
-import { ActionIcon, Button, Group, NumberInput, Stack, Text } from '@mantine/core';
+import { ActionIcon, Badge, Button, Group, NumberInput, Stack, Text } from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 import { MAX_QUANTITY, MIN_QUANTITY, type BasketLine } from './basket-store';
 
 type BasketLineRowProps = {
   line: BasketLine;
   name: string;
+  unavailable?: boolean;
   onQuantity: (productId: string, quantity: number) => void;
   onRemove: (productId: string) => void;
 };
 
-export function BasketLineRow({ line, name, onQuantity, onRemove }: BasketLineRowProps) {
+export function BasketLineRow({ line, name, unavailable = false, onQuantity, onRemove }: BasketLineRowProps) {
   return (
     <Group justify="space-between" wrap="nowrap" align="flex-start">
       <Stack gap={4}>
-        <Text fw={500}>{name}</Text>
+        <Group gap="xs"><Text fw={500}>{name}</Text>{unavailable && <Badge color="red" variant="light">Unavailable</Badge>}</Group>
         <Button variant="subtle" color="red" size="compact-xs" onClick={() => onRemove(line.productId)}
           leftSection={<IconTrash size={14} />} aria-label={`Remove ${name}`}>Remove</Button>
       </Stack>
