@@ -1,4 +1,5 @@
-import type { OrderDetailDto } from '@fena/contracts';
+import { sql } from 'kysely';
+import type { DeliveryCountry, OrderDetailDto, QuoteDto } from '@fena/contracts';
 import type { Db, Trx } from '../../db/database.js';
 import type { OrderRow } from '../../db/types.js';
 import { DomainError } from '../../shared/errors.js';
@@ -31,4 +32,45 @@ export async function loadOrderDetail(
     db.selectFrom('order_events').selectAll().where('order_id', '=', order.id).orderBy('id').execute(),
   ]);
   return toOrderDetailDto({ order, lines, attempts, refunds, notifications, events }, input.now);
+}
+
+export async function findOrderIdByIdempotencyKey(
+  db: Db | Trx,
+  customerId: string,
+  idempotencyKey: string,
+): Promise<string | null> {
+  const row = await db.selectFrom('orders').select('id')
+    .where('customer_id', '=', customerId).where('idempotency_key', '=', idempotencyKey)
+    .executeTakeFirst();
+  return row?.id ?? null;
+}
+
+const IDEMPOTENCY_UNIQUE_CONSTRAINT = 'orders_customer_id_idempotency_key_key';
+
+export function isOrderIdempotencyConflict(error: unknown): boolean {
+  const e = error as { code?: unknown; constraint?: unknown } | null;
+  return e?.code === '23505' && e.constraint === IDEMPOTENCY_UNIQUE_CONSTRAINT;
+}
+
+/** Inserts a pending/awaiting order snapshot and its lines; `expires_at` is computed from DB `now()`. */
+export async function insertPendingOrder(
+  trx: Trx,
+  input: { customerId: string; customerEmail: string; deliveryCountry: DeliveryCountry; idempotencyKey: string;
+    expiryMinutes: number; quote: QuoteDto },
+): Promise<{ id: string; expiresAt: Date }> {
+  const { quote } = input;
+  const order = await trx.insertInto('orders').values({
+    customer_id: input.customerId, customer_email: input.customerEmail, delivery_country: input.deliveryCountry,
+    currency: quote.currency, vat_rate_bp: quote.vatRateBp, coupon_code: quote.couponCode, coupon_bp: quote.couponBp,
+    subtotal_minor: quote.subtotalMinor, discount_minor: quote.discountMinor, net_minor: quote.netMinor,
+    vat_minor: quote.vatMinor, total_minor: quote.totalMinor,
+    order_status: 'pending', payment_status: 'awaiting', idempotency_key: input.idempotencyKey,
+    expires_at: sql<Date>`now() + make_interval(mins => ${input.expiryMinutes})`,
+  }).returning(['id', 'expires_at']).executeTakeFirstOrThrow();
+  await trx.insertInto('order_lines').values(quote.lines.map((l) => ({
+    order_id: order.id, product_id: l.productId, product_name: l.productName, category: l.category,
+    unit_price_minor: l.unitPriceMinor, quantity: l.quantity, subtotal_minor: l.subtotalMinor,
+    discount_minor: l.discountMinor, net_minor: l.netMinor, vat_minor: l.vatMinor, total_minor: l.totalMinor,
+  }))).execute();
+  return { id: order.id, expiresAt: order.expires_at };
 }
