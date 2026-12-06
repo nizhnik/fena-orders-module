@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { resetDb, startTestDb, type TestDb } from '../../../../test/db.js';
 import { createTestDeps } from '../../../../test/deps.js';
+import { createCustomer, createOrderFixture, createProduct } from '../../../../test/factories.js';
 import {
   couponStatus, customerRow, eventTypes, jobCount, orderRow, placeOrder, setExpiresIn, stockOf,
 } from '../../../../test/place-order.js';
@@ -130,6 +131,27 @@ describe('attemptPayment', () => {
     await pay(customer.id, order.id, 'approved', 'k1');
     await expect(pay(customer.id, order.id, 'approved', 'k2')).rejects.toMatchObject({ code: 'INVALID_TRANSITION' });
     expect(await attemptsOf(order.id)).toHaveLength(1);
+  });
+
+  it.each([
+    ['confirmed', 'paid'], ['cancelled', 'refund_pending'],
+  ] as const)('approve on %s/%s → INVALID_TRANSITION before the provider is called', async (orderStatus, paymentStatus) => {
+    const customer = await createCustomer(testDb.db);
+    const product = await createProduct(testDb.db);
+    const order = await createOrderFixture(testDb.db, {
+      customerId: customer.id, lines: [{ productId: product.id, quantity: 1, unitPriceMinor: 1000 }],
+      orderStatus, paymentStatus,
+    });
+    let providerCalls = 0;
+    const spied: Deps = { ...deps, paymentProvider: {
+      authorise: async (input) => { providerCalls++; return deps.paymentProvider.authorise(input); },
+    } };
+    for (const outcome of ['approved', 'declined'] as const) {
+      await expect(attemptPayment(spied, { customerId: customer.id, orderId: order.id, outcome, idempotencyKey: outcome }))
+        .rejects.toMatchObject({ code: 'INVALID_TRANSITION' });
+    }
+    expect(providerCalls).toBe(0);
+    expect(await attemptsOf(order.id)).toHaveLength(0);
   });
 });
 

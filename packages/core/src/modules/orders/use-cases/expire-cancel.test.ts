@@ -1,6 +1,6 @@
 import type { PgBoss } from 'pg-boss';
 import { sql } from 'kysely';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetDb, startTestDb, type TestDb } from '../../../../test/db.js';
 import { createTestDeps } from '../../../../test/deps.js';
 import {
@@ -64,6 +64,23 @@ describe('sweepExpiredOrders', () => {
     }
     expect((await orderRow(testDb.db, future.order.id)).payment_status).toBe('awaiting');
     expect(await sweepExpiredOrders(deps)).toBe(0);
+  });
+
+  it('logs and skips an order whose expiry fails; the others still expire', async () => {
+    const broken = await placeOrder(deps);
+    const healthy = await Promise.all([1, 2].map(() => placeOrder(deps)));
+    await setExpiresIn(testDb.db, broken.order.id, -5000); // first in expires_at order
+    for (const { order } of healthy) await setExpiresIn(testDb.db, order.id, -1000);
+    // releasing 2 units onto INT_MAX overflows the integer column → a non-retryable DB error for this order only
+    await testDb.db.updateTable('products').set({ in_stock: 2147483647 }).where('id', '=', broken.product.id).execute();
+    const logError = vi.spyOn(deps.logger, 'error');
+
+    expect(await sweepExpiredOrders(deps)).toBe(2);
+    for (const { order } of healthy) expect((await orderRow(testDb.db, order.id)).payment_status).toBe('expired');
+    expect((await orderRow(testDb.db, broken.order.id)).payment_status).toBe('awaiting');
+    expect(logError).toHaveBeenCalledTimes(1);
+    expect(logError.mock.calls[0]?.[0]).toMatchObject({ orderId: broken.order.id });
+    logError.mockRestore();
   });
 });
 
