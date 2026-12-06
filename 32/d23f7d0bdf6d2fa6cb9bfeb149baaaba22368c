@@ -1,0 +1,39 @@
+apps/web/src/features/checkout/CheckoutSummary.tsx
+  s_3a53923afca62e::t_0605db8ade9f82 4,26
+apps/web/src/app/query-retry.ts
+  s_3a53923afca62e::t_0605db8ade9f82 1-7
+apps/web/src/test/render.tsx
+  s_3a53923afca62e::t_53783590bb8e1e 17
+packages/contracts/src/errors.ts
+  s_3a53923afca62e::t_0605db8ade9f82 12-16
+apps/web/src/features/checkout/checkout-errors.ts
+  s_3a53923afca62e::t_0605db8ade9f82 1,5
+apps/web/src/features/checkout/CheckoutPage.test.tsx
+  s_3a53923afca62e::t_b2e0ea7dca8cfd 176-239
+apps/web/src/app/providers.tsx
+  s_3a53923afca62e::t_0605db8ade9f82 6-7,12
+apps/web/src/features/checkout/CheckoutPage.tsx
+  s_3a53923afca62e::t_0605db8ade9f82 12,23-24
+packages/contracts/src/errors.test.ts
+  s_3a53923afca62e::t_b2e0ea7dca8cfd 1-15
+apps/web/src/features/checkout/useCheckout.ts
+  s_3a53923afca62e::t_0605db8ade9f82 34,46
+apps/web/src/app/query-retry.test.ts
+  s_3a53923afca62e::t_b2e0ea7dca8cfd 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "32d23f7d0bdf6d2fa6cb9bfeb149baaaba22368c",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
