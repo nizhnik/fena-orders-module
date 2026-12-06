@@ -1,0 +1,45 @@
+packages/core/src/modules/notifications/use-cases/send-notification.ts
+  s_3a53923afca62e::t_e873fe4d75a9e6 1-53
+packages/core/src/modules/notifications/templates/order-email.test.ts
+  s_3a53923afca62e::t_e7343bbbffe181 1-44
+packages/core/package.json
+  s_3a53923afca62e::t_75b1e63e191f40 24
+  s_3a53923afca62e::t_c33e26281751ec 16
+packages/core/src/modules/notifications/use-cases/notifications.test.ts
+  s_3a53923afca62e::t_e7343bbbffe181 1-45,47-134
+  s_3a53923afca62e::t_6eb2f37d3027c4 46
+packages/core/src/modules/dev/dev-settings.repository.ts
+  s_3a53923afca62e::t_e873fe4d75a9e6 1-17
+packages/core/src/modules/notifications/mailer.test.ts
+  s_3a53923afca62e::t_e7343bbbffe181 1-27
+packages/core/src/modules/notifications/smtp-mailer.ts
+  s_3a53923afca62e::t_e873fe4d75a9e6 1-20
+packages/core/src/modules/notifications/templates/order-email.ts
+  s_3a53923afca62e::t_e873fe4d75a9e6 1-51
+packages/core/src/modules/notifications/mailer.ts
+  s_3a53923afca62e::t_e873fe4d75a9e6 1-20
+packages/core/src/modules/notifications/use-cases/enqueue-notification.ts
+  s_3a53923afca62e::t_e873fe4d75a9e6 1-20
+packages/core/src/modules/notifications/use-cases/fail-notification.ts
+  s_3a53923afca62e::t_e873fe4d75a9e6 1-15
+packages/core/src/modules/notifications/use-cases/resend-notification.ts
+  s_3a53923afca62e::t_e873fe4d75a9e6 1-28
+pnpm-lock.yaml
+  s_3a53923afca62e::t_a505f8ad0d30a3 221-223,240-242,541-543,1216-1219,1978-1981,2636-2637
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3e78c4d22d4828c88f4a3b47431c5b7571edb68c",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
