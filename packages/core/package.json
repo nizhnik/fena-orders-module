@@ -1,0 +1,12 @@
+{
+  "name": "@fena/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "@fena/contracts": "workspace:*", "pino": "^10.0.0", "zod": "^4.6.7" }
+}
