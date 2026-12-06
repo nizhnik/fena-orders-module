@@ -1,0 +1,77 @@
+import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
+import type { PgBoss } from 'pg-boss';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { startTestDb, type TestDb } from '../../test/db.js';
+import { createTestDeps } from '../../test/deps.js';
+import type { Deps } from './deps.js';
+import { withTransaction } from './transaction.js';
+
+let testDb: TestDb;
+let deps: Deps & { boss: PgBoss };
+
+beforeAll(async () => {
+  testDb = await startTestDb();
+  deps = await createTestDeps(testDb.db, testDb.url);
+}, 120_000);
+
+afterAll(async () => {
+  await deps.boss.stop();
+  await testDb.stop();
+});
+
+beforeEach(async () => {
+  await sql`DELETE FROM pgboss.job`.execute(testDb.db);
+});
+
+const jobsFor = (orderId: string) =>
+  sql<{ name: string; start_after: Date }>`
+    SELECT name, start_after FROM pgboss.job WHERE data->>'orderId' = ${orderId}`.execute(testDb.db);
+
+describe('queue.send in transaction', () => {
+  it('inserts the job when the transaction commits', async () => {
+    const orderId = randomUUID();
+    await withTransaction(testDb.db, (trx) => deps.queue.send(trx, 'order.expire', { orderId }));
+    const { rows } = await jobsFor(orderId);
+    expect(rows.map((r) => r.name)).toEqual(['order.expire']);
+  });
+
+  it('inserts nothing when the transaction rolls back', async () => {
+    const orderId = randomUUID();
+    await expect(
+      withTransaction(testDb.db, async (trx) => {
+        await deps.queue.send(trx, 'order.expire', { orderId });
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+    expect((await jobsFor(orderId)).rows).toHaveLength(0);
+  });
+
+  it('stores startAfter', async () => {
+    const orderId = randomUUID();
+    const startAfter = new Date(Date.now() + 10 * 60_000);
+    await withTransaction(testDb.db, (trx) => deps.queue.send(trx, 'order.expire', { orderId }, { startAfter }));
+    const { rows } = await jobsFor(orderId);
+    expect(Math.abs(rows[0]!.start_after.getTime() - startAfter.getTime())).toBeLessThan(1000);
+  });
+
+  it('keeps one queued order.expire job per singletonKey', async () => {
+    const orderId = randomUUID();
+    const send = () =>
+      withTransaction(testDb.db, (trx) => deps.queue.send(trx, 'order.expire', { orderId }, { singletonKey: orderId }));
+    await send();
+    await send();
+    expect((await jobsFor(orderId)).rows).toHaveLength(1);
+  });
+
+  it('does not collide different orders without an explicit key', async () => {
+    const a = randomUUID();
+    const b = randomUUID();
+    await withTransaction(testDb.db, async (trx) => {
+      await deps.queue.send(trx, 'order.expire', { orderId: a });
+      await deps.queue.send(trx, 'order.expire', { orderId: b });
+    });
+    expect((await jobsFor(a)).rows).toHaveLength(1);
+    expect((await jobsFor(b)).rows).toHaveLength(1);
+  });
+});

@@ -3,3 +3,7 @@ export * from './shared/clock.js';
 export * from './shared/errors.js';
 export * from './shared/config.js';
 export * from './shared/logger.js';
+export * from './shared/queue-names.js';
+export * from './shared/queue.js';
+export * from './shared/deps.js';
+export * from './shared/ports.js';
