@@ -1,0 +1,29 @@
+packages/core/src/modules/catalog/list-catalog.test.ts
+  s_3a53923afca62e::t_055b42c4971568 1-39
+packages/core/src/modules/sessions/create-session.ts
+  s_3a53923afca62e::t_055b42c4971568 1-40
+packages/core/src/modules/catalog/list-catalog.ts
+  s_3a53923afca62e::t_055b42c4971568 1-28
+packages/core/src/modules/sessions/resolve-session.ts
+  s_3a53923afca62e::t_055b42c4971568 1-11
+packages/core/src/modules/sessions/sessions.test.ts
+  s_3a53923afca62e::t_055b42c4971568 1-66
+packages/core/src/modules/sessions/sessions.repository.ts
+  s_3a53923afca62e::t_055b42c4971568 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5657141b05b37daf7adc229b2c2f470633b99f11",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
