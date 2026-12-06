@@ -1,0 +1,21 @@
+packages/core/src/shared/money.test.ts
+  s_3a53923afca62e::t_fdfab1189bf928 22-29
+packages/core/src/shared/money.ts
+  s_3a53923afca62e::t_02a1b2fc6e6ca4 23-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4eef4d22ba83971cab1528ba4b80864ca65d0d6f",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
