@@ -1,0 +1,117 @@
+apps/web/src/lib/format-date.ts
+  s_3a53923afca62e::t_c662d7fee05830 1-10
+apps/web/src/api/client.test.ts
+  s_3a53923afca62e::t_cf19a6bb41b31e 2-5,9-21,23-44,46-71
+  s_3a53923afca62e::t_0e86aa0eb50cfd 1,6-8,22,45
+apps/web/src/app/providers.tsx
+  s_3a53923afca62e::t_7c3d9f6242ae2a 1-18
+apps/web/src/lib/status-presentation.test.ts
+  s_3a53923afca62e::t_cf19a6bb41b31e 1-28
+pnpm-workspace.yaml
+  s_3a53923afca62e::t_b39902ea13a4e9 4-6
+apps/web/src/lib/status-presentation.ts
+  s_3a53923afca62e::t_c662d7fee05830 1-35
+apps/web/src/components/EmptyState.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-20
+apps/web/src/api/query-keys.ts
+  s_3a53923afca62e::t_c662d7fee05830 1-9
+apps/web/src/api/client.ts
+  s_3a53923afca62e::t_c662d7fee05830 1-77
+apps/web/src/api/use-idempotency-key.test.ts
+  s_3a53923afca62e::t_cf19a6bb41b31e 1-13
+apps/web/src/components/ConfirmAction.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-26
+apps/web/src/lib/error-messages.ts
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-44
+apps/web/postcss.config.js
+  s_3a53923afca62e::t_175c72a00d205f 1-14
+apps/web/src/main.tsx
+  s_3a53923afca62e::t_7c3d9f6242ae2a 1-15
+apps/web/index.html
+  s_3a53923afca62e::t_b39902ea13a4e9 1-12
+apps/web/src/components/PriceSummary.test.tsx
+  s_3a53923afca62e::t_cf19a6bb41b31e 1-23
+apps/web/tsconfig.json
+  s_3a53923afca62e::t_b39902ea13a4e9 1-9,11
+  s_3a53923afca62e::t_175c72a00d205f 10
+apps/web/src/components/ExpiryCountdown.test.tsx
+  s_3a53923afca62e::t_cf19a6bb41b31e 1-38
+apps/web/src/api/orders.ts
+  s_3a53923afca62e::t_c662d7fee05830 1-74
+apps/web/src/components/OrderLinesTable.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-56
+apps/web/src/components/StatusBadge.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-15
+apps/web/src/api/session-store.ts
+  s_3a53923afca62e::t_175c72a00d205f 15-23,31
+  s_3a53923afca62e::t_c662d7fee05830 1-14,27-29,34-52
+  s_3a53923afca62e::t_0e86aa0eb50cfd 24-26,30,32-33
+apps/web/src/components/OrderLinesTable.test.tsx
+  s_3a53923afca62e::t_bd95a32e7a7fd7 11-13,22
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-10,14-21,23-26
+apps/web/src/components/ExpiryCountdown.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-53
+apps/web/src/app/AppLayout.tsx
+  s_3a53923afca62e::t_7c3d9f6242ae2a 2-4,6-37,40-52
+  s_3a53923afca62e::t_175c72a00d205f 1,5,38-39
+apps/web/src/lib/format-money.ts
+  s_3a53923afca62e::t_0e86aa0eb50cfd 5,7
+  s_3a53923afca62e::t_c662d7fee05830 1-4,6,8
+apps/web/src/components/PriceSummary.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-50
+apps/web/src/app/router.test.tsx
+  s_3a53923afca62e::t_7c3d9f6242ae2a 1-29
+apps/web/src/features/placeholders/Placeholders.tsx
+  s_3a53923afca62e::t_7c3d9f6242ae2a 1-17
+apps/web/vite.config.ts
+  s_3a53923afca62e::t_b39902ea13a4e9 1-18
+apps/web/src/components/ConfirmAction.test.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-17
+apps/web/src/components/MoneyText.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-13
+apps/web/src/test/setup.ts
+  s_3a53923afca62e::t_b39902ea13a4e9 1-30
+apps/web/src/api/use-idempotency-key.ts
+  s_3a53923afca62e::t_c662d7fee05830 1-8
+apps/web/src/components/LoadingState.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-12
+apps/web/src/test/render.tsx
+  s_3a53923afca62e::t_b39902ea13a4e9 1-16
+apps/web/src/components/ErrorAlert.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-17
+apps/web/package.json
+  s_3a53923afca62e::t_b39902ea13a4e9 1-38
+apps/web/src/components/PageHeader.tsx
+  s_3a53923afca62e::t_8e2bb8a2b37183 1-16
+apps/web/src/components/ErrorAlert.test.tsx
+  s_3a53923afca62e::t_cf19a6bb41b31e 1-26
+apps/web/src/api/products.ts
+  s_3a53923afca62e::t_c662d7fee05830 1-12
+apps/web/src/app/router.tsx
+  s_3a53923afca62e::t_7c3d9f6242ae2a 1-20
+apps/web/src/app/header-parts.tsx
+  s_3a53923afca62e::t_175c72a00d205f 1-21
+apps/web/src/lib/format-money.test.ts
+  s_3a53923afca62e::t_cf19a6bb41b31e 1-10
+apps/web/src/api/session.ts
+  s_3a53923afca62e::t_0e86aa0eb50cfd 9
+  s_3a53923afca62e::t_c662d7fee05830 1-8,10-31
+pnpm-lock.yaml
+  s_3a53923afca62e::t_eff181d3ae50d9 205,250-316,378-392,597-605,639-659,730-754,900-919,923-960,994-1001,1068-1083,1141-1144,1157-1163,1243-1248,1283-1286,1298-1301,1313-1316,1345-1354,1364-1366,1378-1380,1393-1401,1414-1417,1580-1583,1614-1617,1633-1636,1648-1656,1669-1671,1685-1696,1818-1821,1825-1828,1833-1836,1840-1843,1900-1903,1933-1938,2009-2041,2066-2069,2080-2082,2108-2184,2202-2205,2254-2260,2273-2275,2340-2352,2399-2405,2414-2421,2428-2430,2472-2491,2579-2594,2620-2626,2661-2672,2799-2800,2853-2877,2951-2980,3062-3077,3087-3125,3168-3175,3275-3280,3287,3329-3330,3357-3362,3422-3429,3473-3474,3485-3486,3501-3502,3530-3540,3545-3546,3553-3554,3579-3587,3598-3599,3813-3814,3842-3847,3856-3857,3864-3872,3881-3882,3895-3919,4019-4022,4025-4026,4029-4030,4035-4036,4074-4075,4105-4112,4191-4222,4241-4246,4253-4258,4299-4367,4398-4402,4453-4458,4468-4469,4539-4548,4640-4645,4650-4657,4662-4663,4704-4718,4721,4733,4737,4740,4751,4756,4760-4775,4798-4801
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "974f3a730729886afd2f4531b80a88a93c5a474f",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
