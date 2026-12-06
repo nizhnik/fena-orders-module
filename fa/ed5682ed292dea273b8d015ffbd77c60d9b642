@@ -1,0 +1,54 @@
+packages/core/src/modules/orders/domain/transition-rules.test.ts
+  s_3a53923afca62e::t_341d722e275542 31-35
+packages/core/src/modules/orders/use-cases/get-order.ts
+  s_3a53923afca62e::t_0bd5ab0c12f618 1-8
+packages/core/src/modules/orders/order-transitions.ts
+  s_3a53923afca62e::t_ac40c02cca4323 18-20,51
+packages/core/src/modules/payments/payment-provider.test.ts
+  s_3a53923afca62e::t_b5b0017f8e3c50 1-18
+packages/core/src/modules/orders/order-transitions.test.ts
+  s_3a53923afca62e::t_341d722e275542 120-136
+packages/core/src/modules/payments/use-cases/record-payment-outcome.ts
+  s_3a53923afca62e::t_4ac043d53c1894 1-105
+packages/core/src/modules/orders/use-cases/expire-cancel.test.ts
+  s_3a53923afca62e::t_f347fbcbdd7cfa 1-107
+packages/core/src/modules/orders/use-cases/expire-order.ts
+  s_3a53923afca62e::t_0bd5ab0c12f618 1-26
+packages/core/src/modules/orders/orders.repository.ts
+  s_3a53923afca62e::t_4ac043d53c1894 18-31
+packages/core/src/modules/orders/use-cases/list-orders.ts
+  s_3a53923afca62e::t_87748c146428d7 1-48
+packages/core/src/modules/payments/use-cases/payments.test.ts
+  s_3a53923afca62e::t_570079be3b799b 1-158,167-232
+  s_3a53923afca62e::t_9cbd2aa65c7de0 159-166
+packages/core/src/modules/orders/domain/transition-rules.ts
+  s_3a53923afca62e::t_ac40c02cca4323 31-34
+packages/core/test/place-order.ts
+  s_3a53923afca62e::t_03a9a45acc56ed 1-54
+packages/core/src/modules/orders/use-cases/cancel-order.ts
+  s_3a53923afca62e::t_0bd5ab0c12f618 1-28
+packages/core/src/modules/orders/use-cases/sweep-expired-orders.ts
+  s_3a53923afca62e::t_0bd5ab0c12f618 1-25
+packages/core/src/modules/payments/payment-provider.ts
+  s_3a53923afca62e::t_0bd5ab0c12f618 1-17
+packages/core/src/modules/payments/use-cases/attempt-payment.ts
+  s_3a53923afca62e::t_4ac043d53c1894 1-22
+packages/core/src/modules/orders/use-cases/get-list-orders.test.ts
+  s_3a53923afca62e::t_40596d1ebe667a 1-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "faed5682ed292dea273b8d015ffbd77c60d9b642",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
