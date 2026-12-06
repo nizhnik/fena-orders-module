@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, vi } from 'vitest';
@@ -20,7 +20,10 @@ const renderAt = (route: string) => renderWithProviders(
 );
 
 beforeEach(() => setSession('tok', customerFixture));
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe('DevPanel', () => {
   it('renders nothing when dev settings are unavailable', async () => {
@@ -28,6 +31,24 @@ describe('DevPanel', () => {
     renderAt('/orders');
     await waitFor(() => expect(calls('/dev/settings')).toHaveLength(1));
     expect(screen.queryByRole('button', { name: 'Dev tools' })).not.toBeInTheDocument();
+  });
+
+  it('does not ask for dev settings in a production build without VITE_DEV_TOOLS', async () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_DEV_TOOLS', '');
+    const calls = stubApi(() => ok(settings));
+    renderAt('/orders');
+    await act(async () => {}); // flush effects and query scheduling
+    expect(calls('/dev/settings')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Dev tools' })).not.toBeInTheDocument();
+  });
+
+  it('shows dev tools in a production build when VITE_DEV_TOOLS is true (compose demo)', async () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_DEV_TOOLS', 'true');
+    stubApi(() => ok(settings));
+    renderAt('/orders');
+    expect(await screen.findByRole('button', { name: 'Dev tools' })).toBeInTheDocument();
   });
 
   it('shows failure-rate sliders when dev settings load', async () => {

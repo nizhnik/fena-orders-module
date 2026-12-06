@@ -9,10 +9,16 @@ const RATES: { name: Rate; label: string }[] = [
   { name: 'refundFailureRate', label: 'Refund failure rate' },
 ];
 
-/** Development only: rendered when `import.meta.env.DEV` and GET /dev/settings succeeds. */
+/**
+ * Dev builds, or production builds made with VITE_DEV_TOOLS=true (the docker compose demo).
+ * The server stays the real gate: /dev/* routes 404 unless enabled, and then nothing renders.
+ */
+const devToolsBuild = (): boolean => import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true';
+
+/** Rendered when this is a dev-tools build and GET /dev/settings succeeds. */
 export function DevPanel() {
   const [opened, { toggle }] = useDisclosure(false);
-  const settings = useDevSettings(import.meta.env.DEV);
+  const settings = useDevSettings(devToolsBuild());
   const update = useUpdateDevSettings();
   const orderId = useMatch('/orders/:id')?.params.id;
   const tool = useDevOrderTool(orderId);

@@ -1,6 +1,21 @@
+# Local demo stack: `docker compose up -d --build`, then open http://localhost:5173 (Mailpit: http://localhost:8025).
+# DEMO ONLY: api and worker run with NODE_ENV=development + DEV_TOOLS_ENABLED=true so the dev panel works,
+# and the web image is built with VITE_DEV_TOOLS=true. Never use these settings in production.
+
+x-app-env: &app-env
+  NODE_ENV: development
+  DEV_TOOLS_ENABLED: "true"
+  DATABASE_URL: postgres://fena:fena@postgres:5432/fena
+  WEB_ORIGIN: http://localhost:5173
+  ORDER_EXPIRY_MINUTES: ${ORDER_EXPIRY_MINUTES:-10}
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  MAIL_FROM: orders@fena-shop.local
+  LOG_LEVEL: info
+
 services:
   postgres:
-    image: postgres:17
+    image: postgres:17-alpine
     environment:
       POSTGRES_USER: fena
       POSTGRES_PASSWORD: fena
@@ -16,7 +31,7 @@ services:
       retries: 10
 
   mailpit:
-    image: axllent/mailpit
+    image: axllent/mailpit:v1.34.1
     ports:
       - "1025:1025"
       - "8025:8025"
@@ -25,6 +40,63 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # One-shot: migrations to latest, then the idempotent seed (safe on every `up`).
+  migrate:
+    build: { context: ., target: migrate }
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ., target: api }
+    environment:
+      <<: *app-env
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      mailpit: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/v1/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # Two replicas to demonstrate multi-instance job processing (pg-boss); no published ports.
+  worker:
+    build: { context: ., target: worker }
+    environment: *app-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      mailpit: { condition: service_healthy }
+    deploy:
+      replicas: 2
+    stop_grace_period: 35s # graceful stop waits up to 30s for in-flight jobs
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        VITE_DEV_TOOLS: "true" # demo only; see header comment
+    environment:
+      API_PROXY_TARGET: http://api:3000
+    ports:
+      - "5173:5173"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
 
 volumes:
   pgdata:

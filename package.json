@@ -6,10 +6,11 @@
   "engines": { "node": ">=22.12" },
   "scripts": {
     "build": "pnpm -r build",
-    "test": "pnpm -r test",
+    "test": "pnpm -r --filter '!@fena/e2e' test",
     "lint": "eslint .",
     "typecheck": "pnpm -r typecheck",
-    "dev": "pnpm -r --parallel dev"
+    "dev": "pnpm -r --parallel dev",
+    "e2e": "pnpm -F @fena/e2e test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
