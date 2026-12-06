@@ -1,0 +1,53 @@
+apps/web/src/features/checkout/usePlaceOrder.ts
+  s_3a53923afca62e::t_53390b408b3854 2-9,11-58
+  s_3a53923afca62e::t_c12fed25f3c59c 1,10
+apps/web/src/features/checkout/CheckoutSummary.tsx
+  s_3a53923afca62e::t_c157afb7576359 1-29
+apps/web/src/lib/error-messages.ts
+  s_3a53923afca62e::t_84ba292afc0d0a 45-50
+apps/web/src/features/checkout/checkout-errors.ts
+  s_3a53923afca62e::t_53390b408b3854 1-14
+apps/web/src/features/checkout/CheckoutPage.tsx
+  s_3a53923afca62e::t_c157afb7576359 1,6,12,16-30
+  s_3a53923afca62e::t_710918d5687d46 2-5,7-11,13-15,31-33
+apps/web/src/features/checkout/useCheckout.ts
+  s_3a53923afca62e::t_53390b408b3854 1,3,5,7-9,20,27-31,35,38,40,43,46-48
+  s_3a53923afca62e::t_c12fed25f3c59c 17,23-26
+  s_3a53923afca62e::t_710918d5687d46 2,4,6,10-16,18-19,21-22,32-34,36-37,39,41-42,44-45,49-50
+apps/web/src/features/checkout/ProblemAlert.tsx
+  s_3a53923afca62e::t_c157afb7576359 3
+  s_3a53923afca62e::t_710918d5687d46 1-2,4-16
+apps/web/src/features/checkout/CouponForm.tsx
+  s_3a53923afca62e::t_c157afb7576359 1-39
+apps/web/src/features/checkout/CheckoutPage.test.tsx
+  s_3a53923afca62e::t_09e4ddf4d79d33 19-20,22-25,136
+  s_3a53923afca62e::t_af9ef18888f7c3 21
+  s_3a53923afca62e::t_dfb61175d9e326 1-18,26-135,137-176
+apps/web/src/app/router.tsx
+  s_3a53923afca62e::t_84ba292afc0d0a 2-3
+apps/web/src/features/checkout/CouponField.tsx
+  s_3a53923afca62e::t_c157afb7576359 2,4,6,33
+  s_3a53923afca62e::t_15acb8a8c2ce4f 22-25
+  s_3a53923afca62e::t_710918d5687d46 1,3,5,7-21,26-32,34
+apps/web/src/features/checkout/useCoupon.ts
+  s_3a53923afca62e::t_c12fed25f3c59c 1,5
+  s_3a53923afca62e::t_53390b408b3854 2-4,6-23
+apps/web/src/api/query-keys.ts
+  s_3a53923afca62e::t_84ba292afc0d0a 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "69ca92c084373206cadc631ad77aa377d658087f",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
