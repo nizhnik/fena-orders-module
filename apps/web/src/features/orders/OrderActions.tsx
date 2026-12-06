@@ -20,11 +20,11 @@ export function OrderActions({ order, actions, onReorder }: OrderActionsProps) {
       )}
       {allowed('request_refund') && (
         <ConfirmAction label="Request refund" confirmText={refundText}
-          loading={actions.pending.refund} onConfirm={actions.refund} />
+          loading={actions.pending.requestRefund} onConfirm={actions.requestRefund} />
       )}
       {allowed('retry_refund') && (
         <ConfirmAction label="Retry refund" confirmText="We will ask for the refund again."
-          loading={actions.pending.refund} onConfirm={actions.refund} />
+          loading={actions.pending.retryRefund} onConfirm={actions.retryRefund} />
       )}
       {allowed('resend_notification') && failed.map((notification) => (
         <Button key={notification.id} variant="light" loading={actions.pending.resend} onClick={() => actions.resend(notification.id)}>

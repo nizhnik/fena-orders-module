@@ -1,22 +1,37 @@
+import type { OrderDetailDto } from '@fena/contracts';
 import { useAttemptPayment, useCancelOrder, useRequestRefund, useResendNotification } from '../../api/orders';
 import { useOrderIntent } from './useOrderIntent';
 
-/** All order mutations for one order page. Approve and Decline are separate intents with separate keys. */
-export function useOrderActions(orderId: string, refetch: () => Promise<unknown>) {
-  const approve = useOrderIntent(useAttemptPayment(orderId), refetch);
-  const decline = useOrderIntent(useAttemptPayment(orderId), refetch);
-  const cancel = useOrderIntent(useCancelOrder(orderId), refetch);
-  const refund = useOrderIntent(useRequestRefund(orderId), refetch);
-  const resend = useOrderIntent(useResendNotification(orderId), refetch);
+/** All order mutations for one order page; each intent keys its idempotency key by action + target + state. */
+export function useOrderActions(order: OrderDetailDto, refetch: () => Promise<unknown>) {
+  const state = `${order.orderStatus}/${order.paymentStatus}`;
+  const signature = (action: string, target: string = order.id) => `${action}:${target}:${state}`;
 
-  const all = [approve, decline, cancel, refund, resend];
+  const approve = useOrderIntent(useAttemptPayment(order.id), refetch, () => signature('approve_payment'));
+  const decline = useOrderIntent(useAttemptPayment(order.id), refetch, () => signature('decline_payment'));
+  const cancel = useOrderIntent(useCancelOrder(order.id), refetch, () => signature('cancel'));
+  const requestRefund = useOrderIntent(useRequestRefund(order.id), refetch, () => signature('request_refund'));
+  const retryRefund = useOrderIntent(useRequestRefund(order.id), refetch, () => signature('retry_refund'));
+  const resend = useOrderIntent(useResendNotification(order.id), refetch, ({ notificationId }) => {
+    const note = order.notifications.find((n) => n.id === notificationId);
+    return signature('resend_notification', `${notificationId}:${note?.status}:${note?.attempts}`);
+  });
+
+  const all = [approve, decline, cancel, requestRefund, retryRefund, resend];
   return {
     approve: () => approve.run({ outcome: 'approved' }),
     decline: () => decline.run({ outcome: 'declined' }),
     cancel: () => cancel.run({}),
-    refund: () => refund.run({}),
+    requestRefund: () => requestRefund.run({}),
+    retryRefund: () => retryRefund.run({}),
     resend: (notificationId: string) => resend.run({ notificationId }),
-    pending: { payment: approve.isPending || decline.isPending, cancel: cancel.isPending, refund: refund.isPending, resend: resend.isPending },
+    pending: {
+      payment: approve.isPending || decline.isPending,
+      cancel: cancel.isPending,
+      requestRefund: requestRefund.isPending,
+      retryRefund: retryRefund.isPending,
+      resend: resend.isPending,
+    },
     checking: all.some((intent) => intent.checking),
     error: all.map((intent) => intent.error).find((error) => error != null) ?? null,
   };

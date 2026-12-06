@@ -18,7 +18,7 @@ import { useOrderDetail } from './useOrderDetail';
 import { useReorder } from './useReorder';
 
 function OrderView({ order, refetch }: { order: OrderDetailDto; refetch: () => Promise<unknown> }) {
-  const actions = useOrderActions(order.id, refetch);
+  const actions = useOrderActions(order, refetch);
   const reorder = useReorder(order);
   return (
     <Stack>

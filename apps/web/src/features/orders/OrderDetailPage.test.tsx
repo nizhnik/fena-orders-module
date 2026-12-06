@@ -141,4 +141,79 @@ describe('OrderDetailPage', () => {
     renderPage();
     expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
+
+  describe('idempotency keys', () => {
+    const keyOf = (call?: unknown[]) => new Headers((call?.[1] as RequestInit).headers).get('idempotency-key');
+    const paid = withActions(['request_refund'], { orderStatus: 'confirmed', paymentStatus: 'paid' });
+
+    it('reuses the key when Request refund is retried after a network error with unchanged state', async () => {
+      let posts = 0;
+      const api = stubApi((url, init) => {
+        if (init?.method === 'POST') { posts += 1; if (posts === 1) throw new TypeError('offline'); }
+        return ok(paid);
+      });
+      renderPage();
+      const open = async () => {
+        if (!screen.queryByRole('dialog')) await userEvent.click(await screen.findByRole('button', { name: 'Request refund' }));
+        await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Request refund' }));
+      };
+      await open();
+      await waitFor(() => expect(api.calls('/refunds')).toHaveLength(1));
+      await open();
+      await waitFor(() => expect(api.calls('/refunds')).toHaveLength(2));
+      const [first, second] = api.calls('/refunds');
+      expect(keyOf(second)).toBe(keyOf(first));
+    });
+
+    it('uses a different key for Retry refund than for the earlier Request refund', async () => {
+      let current = paid;
+      const api = stubApi((url, init) => {
+        if (init?.method === 'POST') current = withActions([], { paymentStatus: 'refund_pending' });
+        return ok(current, init?.method === 'POST' ? 202 : 200);
+      });
+      const { queryClient } = renderPage();
+      await userEvent.click(await screen.findByRole('button', { name: 'Request refund' }));
+      await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Request refund' }));
+      await waitFor(() => expect(api.calls('/refunds')).toHaveLength(1));
+      current = withActions(['retry_refund'], { orderStatus: 'confirmed', paymentStatus: 'refund_failed' });
+      await queryClient.invalidateQueries();
+      await userEvent.click(await screen.findByRole('button', { name: 'Retry refund' }));
+      await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Retry refund' }));
+      await waitFor(() => expect(api.calls('/refunds')).toHaveLength(2));
+      const [first, second] = api.calls('/refunds');
+      expect(keyOf(second)).not.toBe(keyOf(first));
+    });
+
+    it('uses different keys for Resend on different notifications', async () => {
+      const note = (id: string) => ({ id, type: 'order_confirmation', status: 'failed', attempts: 3, lastError: null, sentAt: null } as const);
+      const order = withActions(['resend_notification'], { notifications: [note('n1'), note('n2')] });
+      const api = stubApi((url, init) => ok(order, init?.method === 'POST' ? 202 : 200));
+      renderPage();
+      const buttons = await screen.findAllByRole('button', { name: /Resend/ });
+      await userEvent.click(buttons[0]!);
+      await waitFor(() => expect(api.calls('/notifications/n1/resend')).toHaveLength(1));
+      await userEvent.click(buttons[1]!);
+      await waitFor(() => expect(api.calls('/notifications/n2/resend')).toHaveLength(1));
+      expect(keyOf(api.calls('/notifications/n2/resend')[0])).not.toBe(keyOf(api.calls('/notifications/n1/resend')[0]));
+    });
+
+    it('sends Decline as declined with a key different from Approve', async () => {
+      const api = stubApi(() => ok(withActions(['approve_payment', 'decline_payment', 'cancel'])));
+      renderPage();
+      await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
+      await waitFor(() => expect(api.calls('/payment-attempts')).toHaveLength(1));
+      await userEvent.click(screen.getByRole('button', { name: 'Decline' }));
+      await waitFor(() => expect(api.calls('/payment-attempts')).toHaveLength(2));
+      const [approve, decline] = api.calls('/payment-attempts');
+      expect(JSON.parse(String((decline![1] as RequestInit).body))).toEqual({ outcome: 'declined' });
+      expect(keyOf(decline)).not.toBe(keyOf(approve));
+    });
+  });
+
+  it('renders Approve and Decline only when the server allows them', async () => {
+    stubApi(() => ok(withActions(['approve_payment', 'cancel'])));
+    renderPage();
+    expect(await screen.findByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Decline' })).not.toBeInTheDocument();
+  });
 });

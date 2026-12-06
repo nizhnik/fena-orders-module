@@ -20,8 +20,12 @@ export function PaymentPanel({ order, actions, onExpired }: PaymentPanelProps) {
         {declined && <Alert color="orange" role="status">Payment declined — try again</Alert>}
         <Text size="sm">Time left to pay: <ExpiryCountdown expiresAt={order.expiresAt} onExpired={onExpired} /></Text>
         <Group>
-          <Button onClick={actions.approve} loading={busy} disabled={busy}>Approve</Button>
-          <Button variant="default" onClick={actions.decline} disabled={busy}>Decline</Button>
+          {order.allowedActions.includes('approve_payment') && (
+            <Button onClick={actions.approve} loading={busy} disabled={busy}>Approve</Button>
+          )}
+          {order.allowedActions.includes('decline_payment') && (
+            <Button variant="default" onClick={actions.decline} disabled={busy}>Decline</Button>
+          )}
         </Group>
       </Stack>
     </Card>
