@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
-import { CheckoutPage, OrderDetailPage, OrdersPage } from '../features/placeholders/Placeholders';
+import { OrderDetailPage, OrdersPage } from '../features/placeholders/Placeholders';
+import { CheckoutPage } from '../features/checkout/CheckoutPage';
 import { ProductsPage } from '../features/shop/ProductsPage';
 import { AppLayout } from './AppLayout';
 import { HomeRoute, RequireSession } from './RouteGuards';

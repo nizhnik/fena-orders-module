@@ -42,3 +42,9 @@ export const unknownErrorMessage: ErrorMessage = {
   title: 'Something went wrong.',
   fix: 'Try again in a moment.',
 };
+
+/** One-line "cause fix" text for inline field messages. */
+export function inlineErrorText(code: ErrorCode | 'NETWORK', details?: Record<string, unknown>): string {
+  const { title, fix } = errorMessages[code](details);
+  return `${title} ${fix}`;
+}
