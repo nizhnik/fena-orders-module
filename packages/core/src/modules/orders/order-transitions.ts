@@ -15,6 +15,9 @@ export interface ApplyTransitionInput {
   event: { type: OrderEventType; data?: Record<string, unknown> };
 }
 
+/** Transitions that mean the money arrived (a late approval too), so `paid_at` is set once. */
+const SETS_PAID_AT: TransitionName[] = ['pay', 'late_payment_refund'];
+
 const COUNTER: Partial<Record<TransitionName, 'completed_orders_count' | 'abandoned_orders_count'>> = {
   pay: 'completed_orders_count',
   expire: 'abandoned_orders_count',
@@ -45,7 +48,7 @@ export async function applyTransition(trx: Trx, input: ApplyTransitionInput): Pr
       order_status: to.orderStatus ?? sql`order_status`,
       payment_status: to.paymentStatus,
       updated_at: sql`now()`,
-      ...(input.transition === 'pay' ? { paid_at: sql`now()` } : {}),
+      ...(SETS_PAID_AT.includes(input.transition) ? { paid_at: sql`coalesce(paid_at, now())` } : {}),
       ...(cancels ? { cancelled_at: sql`coalesce(cancelled_at, now())` } : {}),
     })
     .where('id', '=', input.orderId)

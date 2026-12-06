@@ -28,7 +28,10 @@ export const TRANSITIONS: Record<
     from: [pair('confirmed', 'paid'), pair('confirmed', 'refund_failed'), pair('cancelled', 'refund_failed')],
     to: { paymentStatus: 'refund_pending' },
   },
-  late_payment_refund: { from: [pair('cancelled', 'expired')], to: { paymentStatus: 'refund_pending' } },
+  late_payment_refund: {
+    from: [pair('cancelled', 'expired'), pair('cancelled', 'cancelled')],
+    to: { paymentStatus: 'refund_pending' },
+  },
   refund_succeeded: {
     from: REFUND_PENDING_FROM,
     to: { orderStatus: 'cancelled', paymentStatus: 'refunded' },

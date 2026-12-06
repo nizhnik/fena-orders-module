@@ -15,6 +15,20 @@ export async function getOrderRow(db: Db | Trx, orderId: string, customerId?: st
   return (await query.executeTakeFirst()) ?? null;
 }
 
+/** Locks the order row until the transaction ends; `past_expiry` compares with DB `now()`. */
+export async function lockOrderRow(
+  trx: Trx,
+  orderId: string,
+): Promise<(OrderRow & { past_expiry: boolean }) | null> {
+  if (!UUID_RE.test(orderId)) return null;
+  const row = await trx.selectFrom('orders').selectAll()
+    .select(sql<boolean>`expires_at <= now()`.as('past_expiry'))
+    .where('id', '=', orderId)
+    .forUpdate()
+    .executeTakeFirst();
+  return row ?? null;
+}
+
 export async function loadOrderDetail(
   db: Db | Trx,
   input: { orderId: string; customerId?: string; now: Date },

@@ -117,6 +117,23 @@ describe('applyTransition', () => {
     expect(row?.cancelled_at).toEqual(order.cancelled_at);
   });
 
+  it('late_payment_refund records paid_at (the money did arrive) and keeps cancelled_at', async () => {
+    const customer = await createCustomer(db);
+    const product = await createProduct(db);
+    const order = await createOrderFixture(db, {
+      customerId: customer.id, lines: [{ productId: product.id, quantity: 1, unitPriceMinor: 500 }],
+      orderStatus: 'cancelled', paymentStatus: 'expired',
+    });
+    expect(order.paid_at).toBeNull();
+    const row = await withTransaction(db, (trx) => applyTransition(trx, {
+      orderId: order.id, transition: 'late_payment_refund', event: { type: 'refund_requested' },
+    }));
+    expect(row).toMatchObject({ order_status: 'cancelled', payment_status: 'refund_pending' });
+    expect(row?.paid_at).toBeInstanceOf(Date);
+    expect(row?.cancelled_at).toEqual(order.cancelled_at);
+    expect(await customerOf(order)).toMatchObject({ completed_orders_count: 0, abandoned_orders_count: 0 });
+  });
+
   it('pay racing expire after expires_at: expire wins, pay sees null', async () => {
     const order = await pendingOrder(minutesFromNow(-1));
     const results = await Promise.all([

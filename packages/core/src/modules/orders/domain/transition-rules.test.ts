@@ -28,6 +28,11 @@ describe('transition rules', () => {
       .toEqual({ orderStatus: 'cancelled', paymentStatus: 'refund_pending' });
   });
 
+  it('late payment refund also applies to a customer-cancelled order', () => {
+    expect(nextPair({ orderStatus: 'cancelled', paymentStatus: 'cancelled' }, 'late_payment_refund'))
+      .toEqual({ orderStatus: 'cancelled', paymentStatus: 'refund_pending' });
+  });
+
   it('refund_succeeded cancels a confirmed order', () => {
     expect(nextPair({ orderStatus: 'confirmed', paymentStatus: 'refund_pending' }, 'refund_succeeded'))
       .toEqual({ orderStatus: 'cancelled', paymentStatus: 'refunded' });
