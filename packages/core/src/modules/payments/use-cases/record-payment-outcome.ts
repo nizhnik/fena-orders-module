@@ -11,6 +11,7 @@ import { applyTransition } from '../../orders/order-transitions.js';
 import { lockOrderRow } from '../../orders/orders.repository.js';
 import { expireOrderInTx } from '../../orders/use-cases/expire-order.js';
 import { createRefundInTx } from '../../refunds/create-refund.js';
+import { hasAttemptWithKey } from '../payment-attempts.repository.js';
 
 export interface PaymentOutcomeInput {
   orderId: string;
@@ -84,9 +85,7 @@ async function recordInTx(trx: Trx, deps: Deps, input: PaymentOutcomeInput): Pro
   // Row lock serialises outcomes for one order, so a replayed key is seen below rather than misread as a conflict.
   const order = await lockOrderRow(trx, input.orderId);
   if (!order) throw new DomainError('ORDER_NOT_FOUND', 'Order not found', { orderId: input.orderId });
-  const replay = await trx.selectFrom('payment_attempts').select('id')
-    .where('order_id', '=', order.id).where('idempotency_key', '=', input.idempotencyKey).executeTakeFirst();
-  if (replay) return;
+  if (await hasAttemptWithKey(trx, order.id, input.idempotencyKey)) return;
   if (input.outcome === 'declined') return recordDecline(trx, order, input);
   return recordApproval(trx, deps, order, input);
 }

@@ -133,6 +133,21 @@ describe('attemptPayment', () => {
     expect(await attemptsOf(order.id)).toHaveLength(1);
   });
 
+  it('retrying a successful approve with the same key returns the order without calling the provider', async () => {
+    const { customer, order } = await placeOrder(deps);
+    let providerCalls = 0;
+    const spied: Deps = { ...deps, paymentProvider: {
+      authorise: async (input) => { providerCalls++; return deps.paymentProvider.authorise(input); },
+    } };
+    const input = { customerId: customer.id, orderId: order.id, outcome: 'approved' as const, idempotencyKey: 'K' };
+    const first = await attemptPayment(spied, input);
+    const retry = await attemptPayment(spied, input);
+    expect(retry).toMatchObject({ orderStatus: 'confirmed', paymentStatus: 'paid' });
+    expect(retry).toEqual(first);
+    expect(providerCalls).toBe(1);
+    expect(await attemptsOf(order.id)).toHaveLength(1);
+  });
+
   it.each([
     ['confirmed', 'paid'], ['cancelled', 'refund_pending'],
   ] as const)('approve on %s/%s → INVALID_TRANSITION before the provider is called', async (orderStatus, paymentStatus) => {

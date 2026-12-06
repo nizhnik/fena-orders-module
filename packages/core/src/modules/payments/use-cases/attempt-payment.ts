@@ -2,6 +2,7 @@ import type { OrderDetailDto, PaymentOutcome, PaymentStatus } from '@fena/contra
 import type { Deps } from '../../../shared/deps.js';
 import { DomainError } from '../../../shared/errors.js';
 import { getOrderRow, loadOrderDetail } from '../../orders/orders.repository.js';
+import { hasAttemptWithKey } from '../payment-attempts.repository.js';
 import { recordPaymentOutcome } from './record-payment-outcome.js';
 
 /**
@@ -20,6 +21,9 @@ export async function attemptPayment(
 ): Promise<OrderDetailDto> {
   const order = await getOrderRow(deps.db, input.orderId, input.customerId);
   if (!order) throw new DomainError('ORDER_NOT_FOUND', 'Order not found', { orderId: input.orderId });
+  const detail = () =>
+    loadOrderDetail(deps.db, { orderId: order.id, customerId: input.customerId, now: deps.clock.now() });
+  if (await hasAttemptWithKey(deps.db, order.id, input.idempotencyKey)) return detail(); // replay: no second charge
   if (!ACCEPTS[input.outcome].includes(order.payment_status)) {
     throw new DomainError('INVALID_TRANSITION', 'Order cannot accept a payment in its current state', {
       orderId: order.id, paymentStatus: order.payment_status,
@@ -32,5 +36,5 @@ export async function attemptPayment(
     orderId: order.id, outcome: result.outcome, providerReference: result.providerReference,
     declineReason: result.declineReason, idempotencyKey: input.idempotencyKey,
   });
-  return loadOrderDetail(deps.db, { orderId: order.id, customerId: input.customerId, now: deps.clock.now() });
+  return detail();
 }
