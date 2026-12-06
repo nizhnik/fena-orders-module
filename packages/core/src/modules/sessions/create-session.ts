@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import type { CouponDto, CustomerDto, SessionResponse } from '@fena/contracts';
+import type { CouponDto, CustomerDto, DeliveryCountry, SessionResponse } from '@fena/contracts';
 import { activeRedemptionCodes } from '../coupons/redemptions.js';
 import { findCustomerByEmail, type CustomerWithCoupons } from '../customers/customers.repository.js';
 import { DomainError } from '../../shared/errors.js';
@@ -9,7 +9,7 @@ import { hashToken, insertSession } from './sessions.repository.js';
 export function toCustomerDto(
   customer: CustomerWithCoupons,
   activeCodes: string[],
-  vatRatesBp: Record<string, number>,
+  vatRatesBp: Record<DeliveryCountry, number>,
 ): CustomerDto {
   const coupons: CouponDto[] = customer.coupons.map((c) => ({
     code: c.code,
@@ -24,7 +24,7 @@ export function toCustomerDto(
     email: customer.email,
     deliveryCountry: customer.deliveryCountry,
     orderCurrency: customer.orderCurrency,
-    vatRateBp: vatRatesBp[customer.deliveryCountry] ?? 0,
+    vatRateBp: vatRatesBp[customer.deliveryCountry],
     coupons,
   };
 }

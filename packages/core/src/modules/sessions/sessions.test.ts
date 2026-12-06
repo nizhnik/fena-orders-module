@@ -38,12 +38,32 @@ describe('sessions', () => {
     await expect(createSession(deps, { email: 'nobody@example.com' })).rejects.toMatchObject({ code: 'CUSTOMER_NOT_FOUND' });
   });
 
-  it('rejects unknown and expired tokens', async () => {
+  it('rejects an unknown token', async () => {
+    await expect(resolveSession(deps, 'random-token')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+  });
+
+  it('rejects an expired session', async () => {
     await createCustomer(t.db, { email: 'alice@example.com' });
     const { token } = await createSession(deps, { email: 'alice@example.com' });
-    await expect(resolveSession(deps, 'random-token')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
     await sql`UPDATE sessions SET expires_at = now() - interval '1 second'`.execute(t.db);
     await expect(resolveSession(deps, token)).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+  });
+
+  it('createSession reports coupon availability from active redemptions', async () => {
+    const coupon = (code: string, expired = false) => ({ code, expired, discount_bp: 1000, category: null });
+    const c = await createCustomer(t.db, {
+      email: 'bob@example.com',
+      coupons: [coupon('RESERVED'), coupon('REDEEMED'), coupon('RELEASED'), coupon('EXPIRED', true)],
+    });
+    await t.db.insertInto('coupon_redemptions').values([
+      { customer_id: c.id, code: 'RESERVED', status: 'reserved' },
+      { customer_id: c.id, code: 'REDEEMED', status: 'redeemed' },
+      { customer_id: c.id, code: 'RELEASED', status: 'released' },
+    ]).execute();
+    const { customer } = await createSession(deps, { email: 'bob@example.com' });
+    expect(customer.coupons.map((x) => [x.code, x.available])).toEqual([
+      ['EXPIRED', false], ['REDEEMED', false], ['RELEASED', true], ['RESERVED', false],
+    ]);
   });
 
   it('marks coupons unavailable when expired or actively redeemed', async () => {
