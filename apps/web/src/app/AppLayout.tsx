@@ -1,28 +1,29 @@
 import { AppShell, Anchor, Burger, Button, Group, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import type { ReactNode } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { BasketButton, CustomerChip } from './header-parts';
-import { useEndSession, useSession } from '../api/session';
+import { useSession } from '../api/session';
+import { useCustomerSession } from '../features/session/useCustomerSession';
+import { BasketDrawer } from '../features/shop/BasketDrawer';
+import { useBasket } from '../features/shop/useBasket';
 
 type AppLayoutProps = {
-  /** Basket line count; wired to useBasket in the shop feature. */
-  basketCount?: number;
-  onOpenBasket?: () => void;
   /** Dev panel toggle/content slot (development only). */
   devPanel?: ReactNode;
 };
 
-export function AppLayout({ basketCount = 0, onOpenBasket, devPanel }: AppLayoutProps) {
+export function AppLayout({ devPanel }: AppLayoutProps) {
   const [menuOpened, { toggle, close }] = useDisclosure(false);
   const { customer } = useSession();
-  const endSession = useEndSession();
-  const navigate = useNavigate();
+  const { signOut } = useCustomerSession();
+  const { count } = useBasket();
+  const [basketOpened, basket] = useDisclosure(false);
 
   const switchCustomer = () => {
     close();
-    endSession();
-    navigate('/');
+    basket.close();
+    signOut();
   };
 
   return (
@@ -36,7 +37,7 @@ export function AppLayout({ basketCount = 0, onOpenBasket, devPanel }: AppLayout
           </Group>
           <Group gap="md" wrap="nowrap">
             <Group visibleFrom="sm" gap="md"><CustomerChip customer={customer} onSwitch={switchCustomer} /></Group>
-            <BasketButton count={basketCount} onClick={() => { close(); onOpenBasket?.(); }} />
+            <BasketButton count={count} onClick={() => { close(); basket.open(); }} />
             {devPanel}
           </Group>
         </Group>
@@ -47,6 +48,7 @@ export function AppLayout({ basketCount = 0, onOpenBasket, devPanel }: AppLayout
         {customer && <Button variant="light" onClick={switchCustomer}>Switch customer</Button>}
       </AppShell.Navbar>
       <AppShell.Main><Outlet /></AppShell.Main>
+      <BasketDrawer opened={basketOpened} onClose={basket.close} />
     </AppShell>
   );
 }

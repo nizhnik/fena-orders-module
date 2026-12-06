@@ -6,8 +6,6 @@ const placeholder = (title: string) => function Placeholder() {
   return <PageHeader title={title} subtitle="Coming soon." />;
 };
 
-export const HomePage = placeholder('Welcome');
-export const ProductsPage = placeholder('Products');
 export const CheckoutPage = placeholder('Checkout');
 export const OrdersPage = placeholder('Orders');
 

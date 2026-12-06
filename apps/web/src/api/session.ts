@@ -2,7 +2,7 @@ import { SessionResponse, type SessionRequest } from '@fena/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import { apiRequest } from './client';
-import { clearSession, getSessionCustomer, getSessionToken, setSession, subscribeSession } from './session-store';
+import { getSessionCustomer, getSessionToken, setSession, subscribeSession } from './session-store';
 
 export function useSession() {
   const token = useSyncExternalStore(subscribeSession, getSessionToken);
@@ -20,12 +20,4 @@ export function useStartSession() {
       setSession(token, customer);
     },
   });
-}
-
-export function useEndSession() {
-  const queryClient = useQueryClient();
-  return () => {
-    clearSession();
-    queryClient.clear();
-  };
 }

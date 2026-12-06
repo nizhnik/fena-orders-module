@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
+import { setSession } from '../api/session-store';
+import { customerFixture } from '../test/fixtures';
 import { routes } from './router';
 
 function renderAt(path: string) {
@@ -15,15 +17,31 @@ function renderAt(path: string) {
 }
 
 describe('router', () => {
-  it.each([
-    ['/products', 'Products'],
-    ['/checkout', 'Checkout'],
-    ['/orders', 'Orders'],
-    ['/orders/abc', 'Order'],
-  ])('renders %s inside the layout', (path, heading) => {
-    renderAt(path);
-    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Fena Shop' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /basket/i })).toBeInTheDocument();
+  it('redirects guarded routes to the email gate when signed out', () => {
+    renderAt('/orders');
+    expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
+  });
+
+  it('redirects / to /products when signed in', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ items: [] }), { status: 200 })));
+    setSession('tok', customerFixture);
+    renderAt('/');
+    expect(await screen.findByRole('heading', { name: 'Products' })).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  describe('signed in', () => {
+    beforeEach(() => setSession('tok', customerFixture));
+
+    it.each([
+      ['/checkout', 'Checkout'],
+      ['/orders', 'Orders'],
+      ['/orders/abc', 'Order'],
+    ])('renders %s inside the layout', (path, heading) => {
+      renderAt(path);
+      expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Fena Shop' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /basket/i })).toBeInTheDocument();
+    });
   });
 });
