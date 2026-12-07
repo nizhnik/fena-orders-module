@@ -1,4 +1,4 @@
-import { ensureQueues, QUEUES, type Deps, type JobPayloads, type QueueName, type QueueOverrides } from '@fena/core';
+import { ensureQueues, QUEUES, safeErrorText, type Deps, type JobPayloads, type QueueName, type QueueOverrides } from '@fena/core';
 import type { JobWithMetadata, PgBoss } from 'pg-boss';
 import { handleNotificationDlq } from './handlers/notification-dlq.js';
 import { handleExpireOrder } from './handlers/expire-order.js';
@@ -11,11 +11,14 @@ import { handleSweepExpiredOrders } from './handlers/sweep-expired-orders.js';
 
 const FALLBACK_ERROR = 'retries exhausted';
 
-/** The failure of the original job is kept by pg-boss on the dead-lettered job (`sourceOutput`). */
+/**
+ * The failure of the original job is kept by pg-boss on the dead-lettered job (`sourceOutput`).
+ * Masked here, so DLQ handlers never store or log a raw email address from an SMTP reply.
+ */
 function lastError(job: JobWithMetadata<object>): string {
   const output = job.sourceOutput ?? job.output;
   const message = (output as { message?: unknown } | null)?.message;
-  return typeof message === 'string' && message ? message : FALLBACK_ERROR;
+  return typeof message === 'string' && message ? safeErrorText(message) : FALLBACK_ERROR;
 }
 
 /** Creates/updates the queues, starts one worker per queue (batchSize 1) and registers the cron schedules. */

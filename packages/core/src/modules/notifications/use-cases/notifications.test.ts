@@ -16,13 +16,14 @@ let testDb: TestDb;
 let deps: Deps & { boss: PgBoss };
 const sent: MailMessage[] = [];
 let mailFails = false;
+let mailError = 'boom';
 
 beforeAll(async () => {
   testDb = await startTestDb();
   deps = await createTestDeps(testDb.db, testDb.url, {
     mailer: {
       send: async (m) => {
-        if (mailFails) throw new Error('boom');
+        if (mailFails) throw new Error(mailError);
         sent.push(m);
       },
     },
@@ -37,6 +38,7 @@ beforeEach(async () => {
   await sql`DELETE FROM pgboss.job`.execute(testDb.db);
   sent.length = 0;
   mailFails = false;
+  mailError = 'boom';
 });
 
 async function setup() {
@@ -102,6 +104,23 @@ describe('sendNotification', () => {
     });
     await sendNotification({ ...deps, mailer: { send: spy } }, { notificationId: notification.id });
     expect(spy).toHaveBeenCalledOnce();
+  });
+});
+
+describe('email addresses in error text (M5)', () => {
+  it('are masked in last_error, in the DLQ result and in the order detail returned to the customer', async () => {
+    const { customer, order, notification } = await setup();
+    mailFails = true;
+    mailError = `550 5.1.1 <${customer.email}>: Recipient address rejected`;
+    await expect(sendNotification(deps, { notificationId: notification.id })).rejects.toThrow();
+    const row = await testDb.db.selectFrom('notifications').selectAll().where('id', '=', notification.id).executeTakeFirstOrThrow();
+    expect(row.last_error).toBe('550 5.1.1 <[email]>: Recipient address rejected');
+
+    await failNotification(deps, { notificationId: notification.id, error: `gave up on ${customer.email}` });
+    const detail = await resendNotification(deps, { customerId: customer.id, orderId: order.id, notificationId: notification.id })
+      .catch(() => null);
+    expect(detail).not.toBeNull();
+    expect(JSON.stringify(detail)).not.toContain(customer.email);
   });
 });
 

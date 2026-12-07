@@ -1,11 +1,10 @@
 import { sql } from 'kysely';
 import type { Deps } from '../../../shared/deps.js';
+import { safeErrorText } from '../../../shared/safe-error-text.js';
 import { withTimeout } from '../../../shared/with-timeout.js';
 import { withTransaction } from '../../../shared/transaction.js';
 import { enqueueNotification } from '../../notifications/use-cases/enqueue-notification.js';
 import { applyTransition } from '../../orders/order-transitions.js';
-
-const MAX_ERROR_LENGTH = 500;
 
 /** Claims an attempt in a short transaction; null unless the refund is pending. */
 async function claimAttempt(deps: Deps, refundId: string) {
@@ -53,8 +52,7 @@ export async function processRefund(deps: Deps, input: { refundId: string }): Pr
       refundId: refund.id, amountMinor: refund.amount_minor, currency: refund.currency,
     }), deps.config.providerTimeoutMs, 'Refund provider'));
   } catch (error) {
-    const message = (error instanceof Error ? error.message : String(error)).slice(0, MAX_ERROR_LENGTH);
-    await deps.db.updateTable('refunds').set({ failure_reason: message })
+    await deps.db.updateTable('refunds').set({ failure_reason: safeErrorText(error) })
       .where('id', '=', refund.id).where('status', '<>', 'succeeded').execute();
     throw error;
   }

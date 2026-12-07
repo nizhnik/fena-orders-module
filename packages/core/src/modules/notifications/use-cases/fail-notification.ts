@@ -1,4 +1,5 @@
 import type { Deps } from '../../../shared/deps.js';
+import { safeErrorText } from '../../../shared/safe-error-text.js';
 import { withTransaction } from '../../../shared/transaction.js';
 import { recordOrderEvent } from '../../events/record-order-event.js';
 
@@ -9,7 +10,7 @@ import { recordOrderEvent } from '../../events/record-order-event.js';
 export async function failNotification(deps: Deps, input: { notificationId: string; error: string }): Promise<void> {
   await withTransaction(deps.db, async (trx) => {
     const n = await trx.updateTable('notifications')
-      .set({ status: 'failed', last_error: input.error.slice(0, 500) })
+      .set({ status: 'failed', last_error: safeErrorText(input.error) })
       .where('id', '=', input.notificationId).where('status', '=', 'queued')
       .returning(['id', 'order_id', 'type']).executeTakeFirst();
     if (!n) return;

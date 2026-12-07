@@ -12,6 +12,7 @@ export * from './shared/deps.js';
 export * from './shared/build-deps.js';
 export * from './shared/ports.js';
 export { withTransaction } from './shared/transaction.js';
+export { safeErrorText } from './shared/safe-error-text.js';
 
 // Database
 export { createDb, type Db, type Trx } from './db/database.js';

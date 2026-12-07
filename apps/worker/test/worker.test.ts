@@ -85,14 +85,14 @@ describe('worker handlers', () => {
 
   it('marks the notification failed via the DLQ once retries are exhausted', async () => {
     const { order } = await placeOrder(base);
-    const mailer = { send: async () => { throw new Error('smtp down'); } };
+    const mailer = { send: async () => { throw new Error('smtp down for <ann@example.com>'); } };
     const id = await queueNotification(base, order.id);
     await registerQueues(base.boss, { ...base, mailer }, { 'notification.send': { retryDelay: 1, retryLimit: 1 } });
     const failed = await waitFor(async () => {
       const n = await notification(id);
       return n.status === 'failed' ? n : undefined;
     });
-    expect(failed.last_error).toContain('smtp down');
+    expect(failed.last_error).toBe('smtp down for <[email]>');
   });
 });
 

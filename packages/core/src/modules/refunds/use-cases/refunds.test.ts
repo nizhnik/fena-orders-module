@@ -135,6 +135,16 @@ describe('failRefund', () => {
     expect(events.map((e) => e.type)).toEqual(['refund_requested', 'refund_failed', 'refund_requested']);
   });
 
+  it('masks email addresses in the stored reason and the refund_failed event (M5)', async () => {
+    const { customer, order } = await setup();
+    await requestRefund(deps, { customerId: customer.id, orderId: order.id });
+    const [refund] = await refundsOf(order.id);
+    await failRefund(deps, { refundId: refund!.id, error: `account of ${customer.email} closed` });
+    expect((await refundsOf(order.id))[0]?.failure_reason).toBe('account of [email] closed');
+    const detail = await loadOrderDetail(testDb.db, { orderId: order.id, now: new Date() });
+    expect(JSON.stringify(detail)).not.toContain(customer.email);
+  });
+
   it('exposes retry_refund after failure', async () => {
     const { customer, order } = await setup();
     await requestRefund(deps, { customerId: customer.id, orderId: order.id });

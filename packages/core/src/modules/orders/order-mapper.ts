@@ -5,6 +5,7 @@ import type { Selectable } from 'kysely';
 import type {
   NotificationsTable, OrderEventsTable, OrderLineRow, OrderRow, PaymentAttemptsTable, RefundsTable,
 } from '../../db/types.js';
+import { safeErrorText } from '../../shared/safe-error-text.js';
 import { allowedActions } from './domain/allowed-actions.js';
 
 export interface OrderDetailRows {
@@ -32,11 +33,11 @@ const toAttempt = (a: Selectable<PaymentAttemptsTable>): PaymentAttemptDto => ({
 
 const toRefund = (r: Selectable<RefundsTable>): RefundDto => ({
   id: r.id, status: r.status, amountMinor: r.amount_minor, attempts: r.attempts,
-  failureReason: r.failure_reason, requestedAt: iso(r.requested_at), completedAt: isoOrNull(r.completed_at),
+  failureReason: r.failure_reason && safeErrorText(r.failure_reason), requestedAt: iso(r.requested_at), completedAt: isoOrNull(r.completed_at),
 });
 
 const toNotification = (n: Selectable<NotificationsTable>): NotificationDto => ({
-  id: n.id, type: n.type, status: n.status, attempts: n.attempts, lastError: n.last_error, sentAt: isoOrNull(n.sent_at),
+  id: n.id, type: n.type, status: n.status, attempts: n.attempts, lastError: n.last_error && safeErrorText(n.last_error), sentAt: isoOrNull(n.sent_at),
 });
 
 /** order_events.id is a bigint → arrives (and stays) a string; `type` is written only via OrderEventType. */

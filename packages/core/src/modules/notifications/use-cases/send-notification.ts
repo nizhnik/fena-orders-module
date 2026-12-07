@@ -1,13 +1,12 @@
 import { sql } from 'kysely';
 import type { Deps } from '../../../shared/deps.js';
 import { DomainError } from '../../../shared/errors.js';
+import { safeErrorText } from '../../../shared/safe-error-text.js';
 import { withTransaction } from '../../../shared/transaction.js';
 import { findCustomerById } from '../../customers/customers.repository.js';
 import { recordOrderEvent } from '../../events/record-order-event.js';
 import { loadOrderDetail } from '../../orders/orders.repository.js';
 import { renderOrderEmail } from '../templates/order-email.js';
-
-const MAX_ERROR_LENGTH = 500;
 
 /** Claims an attempt in a short transaction; null when the notification is already sent. */
 async function claimAttempt(deps: Deps, notificationId: string) {
@@ -40,8 +39,7 @@ export async function sendNotification(deps: Deps, input: { notificationId: stri
   try {
     await deliver(deps, n);
   } catch (error) {
-    const message = (error instanceof Error ? error.message : String(error)).slice(0, MAX_ERROR_LENGTH);
-    await deps.db.updateTable('notifications').set({ last_error: message }).where('id', '=', n.id).execute();
+    await deps.db.updateTable('notifications').set({ last_error: safeErrorText(error) }).where('id', '=', n.id).execute();
     throw error;
   }
   await withTransaction(deps.db, async (trx) => {
