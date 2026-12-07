@@ -8,7 +8,7 @@ open-banking payment. They then get a confirmation email and can request a full 
 - **Backend:** Node.js + TypeScript (Fastify API and a separate pg-boss worker), PostgreSQL 17.
 - **Frontend:** React 19 + Vite + Mantine + TanStack Query.
 - **Simulated:** payment provider, refund provider and auth. Email goes over real SMTP to Mailpit.
-- **Repository:** _GitHub link to be added on hand-in_.
+- **Repository:** https://github.com/nizhnik/fena-orders-module
 
 | Document | What's in it |
 |---|---|
