@@ -61,15 +61,15 @@ export async function loadOrderDetail(
   return toOrderDetailDto({ order, lines, attempts, refunds, notifications, events }, input.now);
 }
 
-export async function findOrderIdByIdempotencyKey(
+export async function findOrderByIdempotencyKey(
   db: Db | Trx,
   customerId: string,
   idempotencyKey: string,
-): Promise<string | null> {
-  const row = await db.selectFrom('orders').select('id')
+): Promise<{ id: string; requestHash: string | null } | null> {
+  const row = await db.selectFrom('orders').select(['id', 'request_hash'])
     .where('customer_id', '=', customerId).where('idempotency_key', '=', idempotencyKey)
     .executeTakeFirst();
-  return row?.id ?? null;
+  return row ? { id: row.id, requestHash: row.request_hash } : null;
 }
 
 const IDEMPOTENCY_UNIQUE_CONSTRAINT = 'orders_customer_id_idempotency_key_key';
@@ -83,7 +83,7 @@ export function isOrderIdempotencyConflict(error: unknown): boolean {
 export async function insertPendingOrder(
   trx: Trx,
   input: { customerId: string; customerEmail: string; deliveryCountry: DeliveryCountry; idempotencyKey: string;
-    expiryMinutes: number; quote: QuoteDto },
+    requestHash?: string; expiryMinutes: number; quote: QuoteDto },
 ): Promise<{ id: string; expiresAt: Date }> {
   const { quote } = input;
   const order = await trx.insertInto('orders').values({
@@ -92,6 +92,7 @@ export async function insertPendingOrder(
     subtotal_minor: quote.subtotalMinor, discount_minor: quote.discountMinor, net_minor: quote.netMinor,
     vat_minor: quote.vatMinor, total_minor: quote.totalMinor,
     order_status: 'pending', payment_status: 'awaiting', idempotency_key: input.idempotencyKey,
+    request_hash: input.requestHash ?? null,
     expires_at: sql<Date>`now() + make_interval(mins => ${input.expiryMinutes})`,
   }).returning(['id', 'expires_at']).executeTakeFirstOrThrow();
   await trx.insertInto('order_lines').values(quote.lines.map((l) => ({

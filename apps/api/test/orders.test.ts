@@ -65,6 +65,14 @@ describe('idempotency', () => {
     expect(await orderCount()).toBe(1);
   });
 
+  it('same key + different body sent concurrently → one 201, the other 422 IDEMPOTENCY_KEY_REUSED (M7)', async () => {
+    const other = orderBody({ lines: [{ productId: 'prod_chair', quantity: 1 }], expectedTotalMinor: 1200 });
+    const responses = await Promise.all([post('/orders', alice, orderBody(), 'key-c'), post('/orders', alice, other, 'key-c')]);
+    const outcomes = responses.map((r) => (r.statusCode === 201 ? 201 : `${r.statusCode} ${r.json().error.code}`)).sort();
+    expect(outcomes).toEqual([201, '422 IDEMPOTENCY_KEY_REUSED'].sort());
+    expect(await orderCount()).toBe(1);
+  });
+
   it('error responses are not stored: the same key works once the request is corrected', async () => {
     const stale = await post('/orders', alice, orderBody({ expectedTotalMinor: 999 }), 'key-1');
     expect(stale.statusCode).toBe(409);

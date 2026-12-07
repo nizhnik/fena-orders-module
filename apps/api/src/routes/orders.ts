@@ -36,7 +36,7 @@ const orderLifecycle: OrderRoutes = async (app, { deps }) => {
   }, async (request, reply) => {
     const order = await createOrder(deps, {
       customer: currentCustomer(request), request: request.body,
-      idempotencyKey: idempotencyKeyOf(request), requestId: request.id,
+      idempotencyKey: idempotencyKeyOf(request), requestHash: request.idempotency?.requestHash, requestId: request.id,
     });
     return reply.code(201).send(order);
   });

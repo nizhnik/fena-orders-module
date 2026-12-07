@@ -193,6 +193,23 @@ describe('createOrder', () => {
     expect(await jobs('order.expire')).toHaveLength(1);
   });
 
+  it('same key with a different request body (M7): IDEMPOTENCY_KEY_REUSED, in parallel and sequentially', async () => {
+    const { alice, chair, keyboard } = await seedLike();
+    const priced = expectedTwoLinesTotal(chair.id, keyboard.id, 1000);
+    const request = { email: 'alice@example.com', lines: twoLines(chair.id, keyboard.id), couponCode: 'WELCOME10', expectedTotalMinor: priced.totalMinor };
+    // The body only matters through its hash (computed by the HTTP idempotency plugin), so both bodies may be valid.
+    const send = (requestHash: string) => createOrder(deps, { customer: alice, idempotencyKey: 'k-m7', requestHash, request });
+    const results = await Promise.allSettled([send('hash-a'), send('hash-b')]);
+    const won = results.findIndex((r) => r.status === 'fulfilled');
+    const lost = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+    expect(won).toBeGreaterThanOrEqual(0);
+    expect(lost?.reason).toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
+    const [winnerHash, loserHash] = won === 0 ? ['hash-a', 'hash-b'] : ['hash-b', 'hash-a'];
+    await expect(send(loserHash)).rejects.toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
+    expect((await send(winnerHash)).id).toBe((results[won] as PromiseFulfilledResult<{ id: string }>).value.id);
+    expect(await orderCount()).toBe(1);
+  });
+
   it('100% coupon confirms and pays immediately: no expiry job, confirmation queued', async () => {
     const { alice, chair } = await seedLike();
     const order = await createOrder(deps, {

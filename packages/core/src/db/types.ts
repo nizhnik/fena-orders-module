@@ -61,6 +61,7 @@ export interface OrdersTable {
   cancelled_at: Ts | null;
   created_at: CreatedAt;
   updated_at: Ts;
+  request_hash: Generated<string | null>;
 }
 
 export interface OrderLinesTable {
