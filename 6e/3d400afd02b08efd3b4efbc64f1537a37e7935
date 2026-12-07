@@ -1,0 +1,26 @@
+apps/web/src/features/shop/useBasketPricing.ts
+  s_3a53923afca62e::t_9202e565093cd7 7,29-31
+apps/web/src/features/shop/BasketDrawer.tsx
+  s_3a53923afca62e::t_9202e565093cd7 20,41
+apps/web/src/features/shop/BasketDrawer.test.tsx
+  s_3a53923afca62e::t_37ef48e757bf88 145-147
+  s_3a53923afca62e::t_fb19ac4d0421e2 126-144,148-156
+apps/web/src/features/shop/BasketLineRow.tsx
+  s_3a53923afca62e::t_9202e565093cd7 30-34,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6e3d400afd02b08efd3b4efbc64f1537a37e7935",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
