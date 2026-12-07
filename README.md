@@ -12,7 +12,7 @@ open-banking payment. They then get a confirmation email and can request a full 
 
 | Document | What's in it |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | Production and local diagrams, key flows, status model, decisions, reliability, security |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Production and local diagrams, key flows, status model, decisions, reliability, security |
 | [docs/glossary.md](docs/glossary.md) | The vocabulary used everywhere in code, database, API, UI and docs |
 | [docs/superpowers/specs/2026-12-06-orders-module-design.md](docs/superpowers/specs/2026-12-06-orders-module-design.md) | The design: business rules, data model, API |
 | [docs/ai-usage.md](docs/ai-usage.md) | How AI was used, with real excerpts (brief §8.7) |
@@ -223,7 +223,7 @@ The brief leaves these open. Where we made a choice, it is marked *Assumption*. 
 
 ## Production readiness
 
-The production design is in [docs/architecture.md](docs/architecture.md#production-architecture). Before going live:
+The production design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#production-architecture). Before going live:
 
 1. **Auth:**
    - real identity provider/JWT at the edge, replacing the `request-context` plugin; use cases don't change

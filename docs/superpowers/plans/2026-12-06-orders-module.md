@@ -63,7 +63,7 @@ apps/worker/src/ main.ts · register-queues.ts · handlers/*.ts
 apps/api/src/    server.ts · app.ts · plugins/{request-context,errors,idempotency,security,health}.ts · routes/{session,products,orders,dev}.ts
 apps/web/src/    (per spec §8.5)
 e2e/             playwright.config.ts · checkout.spec.ts
-docs/            architecture.md · ai-usage.md ; README.md
+docs/            ARCHITECTURE.md · ai-usage.md ; README.md
 ```
 
 ---
@@ -546,10 +546,10 @@ Behaviour:
 
 ### Task 20: Documentation deliverables
 
-**Files:** Create `README.md`, `docs/architecture.md`, `docs/ai-usage.md`.
+**Files:** Create `README.md`, `docs/ARCHITECTURE.md`, `docs/ai-usage.md`.
 
 - [ ] **Step 1: README.md** — sections: What this is; Quick start (prereqs Docker, Node 24, pnpm 10; `cp .env.example .env`; `docker compose up --build`; URLs: web http://localhost:5173, API http://localhost:3000/api/v1, Mailpit http://localhost:8025); Seed customers to try (emails + what each demonstrates); Demo script (each feature → what to click, incl. dev panel); Running tests (`pnpm test`, `pnpm e2e`); Business assumptions (spec §6 items marked *Assumption*, the missing seed data, GB+EUR allowed, single-use coupons, no restock on refund, counters, £0 orders, late-payment auto-refund as beyond the brief); Known limitations (spec §13); Production readiness (spec §8.2/§10.11 list); links to architecture, glossary, design, AI usage.
-- [ ] **Step 2: docs/architecture.md** — exactly the contents listed in spec §12 (production + local Mermaid flowcharts, responsibilities table, five Mermaid sequence diagrams: create order, payment, expiry incl. race, email retry→DLQ→resend, refund; status diagram; implemented/simulated/needed table; decisions with rejected alternatives; reliability & security summary). Diagrams must match code (queue names from `QUEUES`, endpoints from routes).
+- [ ] **Step 2: docs/ARCHITECTURE.md** — exactly the contents listed in spec §12 (production + local Mermaid flowcharts, responsibilities table, five Mermaid sequence diagrams: create order, payment, expiry incl. race, email retry→DLQ→resend, refund; status diagram; implemented/simulated/needed table; decisions with rejected alternatives; reliability & security summary). Diagrams must match code (queue names from `QUEUES`, endpoints from routes).
 - [ ] **Step 3: docs/ai-usage.md** — how AI was used per phase (requirements analysis, research, planning, implementation, review/verification) and 3–5 short real excerpts from the conversation: gap analysis of the brief; HMRC VAT-on-discount research; requirements trace that caught merged order/payment status; comparison with Stripe/Shopify/Medusa/Saleor; builder-check catching the `cancelled|paid` contradiction. Include what was verified/overridden by the engineer.
 - [ ] **Step 4: Verify** — `pnpm lint && pnpm typecheck && pnpm test` all green; Mermaid renders (paste into GitHub preview or `npx @mermaid-js/mermaid-cli` render each block without error); every glossary term used in docs.
 - [ ] **Step 5: Commit** `docs: README, architecture and AI usage`.

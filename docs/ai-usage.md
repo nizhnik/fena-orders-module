@@ -169,5 +169,5 @@ Each task was reviewed by an agent that hadn't written it. Some of the useful ca
   re-rendered (a shared `updating` flag), so now only the re-priced line dims and re-renders. It also caps quantities at the stock level
   and adds one-click demo-customer sign-in, each with tests.
 
-Everything in the README and `docs/architecture.md` was checked against the code: diagrams against `QUEUES`,
+Everything in the README and `docs/ARCHITECTURE.md` was checked against the code: diagrams against `QUEUES`,
 routes, enums and the transition rules, and test counts against a fresh `pnpm test` run.

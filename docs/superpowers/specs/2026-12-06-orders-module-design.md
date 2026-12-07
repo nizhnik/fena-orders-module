@@ -322,7 +322,7 @@ Rules: pages compose; components render; hooks fetch. No `fetch` in components. 
 ## 12. Deliverables (§8)
 
 - `README.md`: overview, quick start (prereqs: Docker, Node 24, pnpm; `docker compose up` → URLs for web, API, Mailpit), demo script (what to click to see each feature), short summary of decisions/assumptions/limitations, links to the docs below.
-- `docs/architecture.md` (§8.3, §8.4, §8.6 of the brief) — the reviewer-facing architecture document:
+- `docs/ARCHITECTURE.md` (§8.3, §8.4, §8.6 of the brief) — the reviewer-facing architecture document:
   - **Production architecture diagram** (Mermaid): components, infrastructure, responsibilities, communication and data flows.
   - **Local architecture diagram** (Mermaid) and how it maps to production.
   - **Component responsibilities** table (web, api, worker, Postgres/queue, mail, simulated providers).
