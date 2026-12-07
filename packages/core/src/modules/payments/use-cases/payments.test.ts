@@ -71,50 +71,33 @@ describe('attemptPayment', () => {
     expect(await attemptsOf(order.id)).toHaveLength(0);
   });
 
-  it('stale tab: approve after expires_at while expiry has not run → expired, late approval, auto-refund', async () => {
+  it('stale tab: approve after expires_at (expiry job not run yet) → refused before the provider is called', async () => {
     const { customer, product, order } = await placeOrder(deps, { coupon: true });
+    await setExpiresIn(testDb.db, order.id, -1000);
+    let providerCalls = 0;
+    const spied: Deps = { ...deps, paymentProvider: {
+      authorise: async (input) => { providerCalls++; return deps.paymentProvider.authorise(input); },
+    } };
+    await expect(attemptPayment(spied, { customerId: customer.id, orderId: order.id, outcome: 'approved', idempotencyKey: 'k1' }))
+      .rejects.toMatchObject({ code: 'INVALID_TRANSITION', details: expect.objectContaining({ expired: true }) });
+    expect(providerCalls).toBe(0);
+    expect(await attemptsOf(order.id)).toHaveLength(0);
+    expect(await orderRow(testDb.db, order.id)).toMatchObject({ order_status: 'pending', payment_status: 'awaiting' });
     expect(await stockOf(testDb.db, product.id)).toBe(8);
-    await setExpiresIn(testDb.db, order.id, -1000);
-
-    const detail = await pay(customer.id, order.id, 'approved', 'k1');
-    expect(detail).toMatchObject({ orderStatus: 'cancelled', paymentStatus: 'refund_pending' });
-    expect(detail.paidAt).not.toBeNull();
-    expect(detail.paymentAttempts).toEqual([expect.objectContaining({ outcome: 'approved', late: true })]);
-    expect(await refundsOf(order.id)).toEqual([
-      expect.objectContaining({ status: 'pending', amount_minor: order.totalMinor }),
-    ]);
-    expect(await jobCount(testDb.db, 'refund.process')).toBe(1);
-    expect(await stockOf(testDb.db, product.id)).toBe(10);
-    expect(await couponStatus(testDb.db, order.id)).toBe('released');
-    expect(await customerRow(testDb.db, customer.id))
-      .toMatchObject({ abandoned_orders_count: 1, completed_orders_count: 0 });
-    expect(await notificationsOf(order.id)).toHaveLength(0);
-    expect(await eventTypes(testDb.db, order.id)).toEqual([
-      'order_created', 'order_expired', 'payment_approved_late', 'refund_requested',
-    ]);
-    expect(await expireOrder(deps, { orderId: order.id })).toBe('skipped');
-  });
-
-  it('approve on an already expired order → late path, stock not released twice', async () => {
-    const { customer, product, order } = await placeOrder(deps);
-    await setExpiresIn(testDb.db, order.id, -1000);
     expect(await expireOrder(deps, { orderId: order.id })).toBe('expired');
-
-    const detail = await pay(customer.id, order.id, 'approved', 'k1');
-    expect(detail).toMatchObject({ orderStatus: 'cancelled', paymentStatus: 'refund_pending' });
-    expect(await stockOf(testDb.db, product.id)).toBe(10);
-    expect((await customerRow(testDb.db, customer.id)).abandoned_orders_count).toBe(1);
   });
 
-  it('approve on a customer-cancelled order → late path as well', async () => {
+  it.each(['expired', 'cancelled'] as const)('approve on an order that is %s → refused, no attempt, no refund', async (how) => {
     const { customer, order } = await placeOrder(deps);
-    await cancelOrder(deps, { customerId: customer.id, orderId: order.id });
-
-    const detail = await pay(customer.id, order.id, 'approved', 'k1');
-    expect(detail).toMatchObject({ orderStatus: 'cancelled', paymentStatus: 'refund_pending' });
-    expect(detail.paymentAttempts).toEqual([expect.objectContaining({ late: true })]);
-    expect(await refundsOf(order.id)).toHaveLength(1);
-    expect(await jobCount(testDb.db, 'refund.process')).toBe(1);
+    if (how === 'expired') {
+      await setExpiresIn(testDb.db, order.id, -1000);
+      await expireOrder(deps, { orderId: order.id });
+    } else {
+      await cancelOrder(deps, { customerId: customer.id, orderId: order.id });
+    }
+    await expect(pay(customer.id, order.id, 'approved', 'k1')).rejects.toMatchObject({ code: 'INVALID_TRANSITION' });
+    expect(await attemptsOf(order.id)).toHaveLength(0);
+    expect(await refundsOf(order.id)).toHaveLength(0);
   });
 
   it('decline on a non-payable order → INVALID_TRANSITION, no attempt recorded', async () => {
@@ -148,25 +131,17 @@ describe('attemptPayment', () => {
     expect(await attemptsOf(order.id)).toHaveLength(1);
   });
 
-  it('passes the idempotency key to the provider and the request id into queued jobs', async () => {
+  it('passes the idempotency key to the provider and the request id into the queued job', async () => {
     const { customer, order } = await placeOrder(deps);
-    const late = await placeOrder(deps);
-    await setExpiresIn(testDb.db, late.order.id, -1000);
     const keys: string[] = [];
     const spied: Deps = { ...deps, paymentProvider: {
       authorise: async (input) => { keys.push(input.idempotencyKey); return deps.paymentProvider.authorise(input); },
     } };
     await attemptPayment(spied, { customerId: customer.id, orderId: order.id, outcome: 'approved', idempotencyKey: 'K1', requestId: 'req-1' });
-    await attemptPayment(spied, {
-      customerId: late.customer.id, orderId: late.order.id, outcome: 'approved', idempotencyKey: 'K2', requestId: 'req-2',
-    });
-    expect(keys).toEqual(['K1', 'K2']);
+    expect(keys).toEqual(['K1']);
     const { rows } = await sql<{ name: string; request_id: string | null }>`
-      SELECT name, data->>'requestId' AS request_id FROM pgboss.job
-      WHERE name IN ('notification.send', 'refund.process') ORDER BY name`.execute(testDb.db);
-    expect(rows).toEqual([
-      { name: 'notification.send', request_id: 'req-1' }, { name: 'refund.process', request_id: 'req-2' },
-    ]);
+      SELECT name, data->>'requestId' AS request_id FROM pgboss.job WHERE name = 'notification.send'`.execute(testDb.db);
+    expect(rows).toEqual([{ name: 'notification.send', request_id: 'req-1' }]);
   });
 
   it.each([
@@ -243,13 +218,15 @@ describe('recordPaymentOutcome idempotency', () => {
 });
 
 describe('races', () => {
-  it('approve vs expiry at the boundary: exactly one wins', async () => {
+  it('provider approval vs expiry at the boundary: exactly one wins', async () => {
     for (let round = 0; round < 3; round++) {
-      const { customer, product, order } = await placeOrder(deps, { coupon: true });
+      const { product, order } = await placeOrder(deps, { coupon: true });
       await setExpiresIn(testDb.db, order.id, 200);
       await new Promise((resolve) => setTimeout(resolve, 200));
       const results = await Promise.allSettled([
-        pay(customer.id, order.id, 'approved', 'k1'),
+        recordPaymentOutcome(deps, {
+          orderId: order.id, outcome: 'approved', providerReference: 'p', declineReason: null, idempotencyKey: 'k1',
+        }),
         expireOrder(deps, { orderId: order.id }),
       ]);
       expect(results.map((r) => r.status)).toEqual(['fulfilled', 'fulfilled']);
@@ -275,25 +252,30 @@ describe('races', () => {
     }
   });
 
-  it('cancel vs approve: exactly one wins', async () => {
+  it('cancel vs customer approve: exactly one wins; an approval already sent to the provider is refunded', async () => {
     for (let round = 0; round < 3; round++) {
       const { customer, product, order } = await placeOrder(deps);
       const [paid, cancelled] = await Promise.allSettled([
         pay(customer.id, order.id, 'approved', 'k1'),
         cancelOrder(deps, { customerId: customer.id, orderId: order.id }),
       ]);
-      expect(paid.status).toBe('fulfilled');
       const final = await orderRow(testDb.db, order.id);
       const events = await eventTypes(testDb.db, order.id);
       const counters = await customerRow(testDb.db, customer.id);
       if (cancelled.status === 'rejected') {
+        expect(paid.status).toBe('fulfilled');
         expect(cancelled.reason).toMatchObject({ code: 'INVALID_TRANSITION' });
         expect([final.order_status, final.payment_status]).toEqual(['confirmed', 'paid']);
         expect(events).not.toContain('order_cancelled');
         expect(counters).toMatchObject({ completed_orders_count: 1, abandoned_orders_count: 0 });
         expect(await stockOf(testDb.db, product.id)).toBe(8);
+      } else if (paid.status === 'rejected') {
+        // cancel won before the approval was checked → refused, the provider was never asked
+        expect(paid.reason).toMatchObject({ code: 'INVALID_TRANSITION' });
+        expect([final.order_status, final.payment_status]).toEqual(['cancelled', 'cancelled']);
+        expect(await attemptsOf(order.id)).toHaveLength(0);
       } else {
-        // cancel won → the approval that still arrived is a late payment and is refunded automatically
+        // cancel won while the provider call was in flight → a late payment, refunded automatically
         expect([final.order_status, final.payment_status]).toEqual(['cancelled', 'refund_pending']);
         expect(events).toEqual(['order_created', 'order_cancelled', 'payment_approved_late', 'refund_requested']);
         expect(counters).toMatchObject({ completed_orders_count: 0, abandoned_orders_count: 1 });

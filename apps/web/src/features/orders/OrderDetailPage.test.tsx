@@ -90,6 +90,23 @@ describe('OrderDetailPage', () => {
     release();
   });
 
+  it('refetches and shows the expired order when Approve is refused as too late', async () => {
+    let current = withActions(['approve_payment', 'decline_payment', 'cancel']);
+    const expired = withActions(['reorder'], { orderStatus: 'cancelled', paymentStatus: 'expired' });
+    stubApi((url, init) => {
+      if (init?.method === 'POST') {
+        current = expired;
+        return failure('INVALID_TRANSITION', 409);
+      }
+      return ok(current);
+    });
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('This order has changed');
+    expect(await screen.findByRole('button', { name: 'Reorder' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
+  });
+
   it('shows the timeline in chronological order with human labels', async () => {
     const event = (id: string, type: OrderDetailDto['events'][number]['type'], createdAt: string) => ({ id, type, data: {}, createdAt });
     stubApi(() => ok(withActions([], {
