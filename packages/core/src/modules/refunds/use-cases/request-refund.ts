@@ -4,6 +4,7 @@ import type { OrderRow } from '../../../db/types.js';
 import type { Deps } from '../../../shared/deps.js';
 import { DomainError } from '../../../shared/errors.js';
 import { withTransaction } from '../../../shared/transaction.js';
+import { isRefundable } from '../../orders/domain/refundable.js';
 import { applyTransition } from '../../orders/order-transitions.js';
 import { getOrderRow, loadOrderDetail } from '../../orders/orders.repository.js';
 import { createRefundInTx } from '../create-refund.js';
@@ -14,11 +15,7 @@ const invalid = (orderId: string) =>
 
 /** First refund of a paid order: a new refund row. */
 async function requestInTx(trx: Trx, deps: Deps, order: OrderRow, requestId?: string): Promise<void> {
-  if (order.total_minor === 0) {
-    throw new DomainError('INVALID_TRANSITION', 'A £0 order took no payment, so there is nothing to refund', {
-      orderId: order.id,
-    });
-  }
+  if (!isRefundable({ paymentStatus: order.payment_status, totalMinor: order.total_minor })) throw invalid(order.id);
   const moved = await applyTransition(trx, {
     orderId: order.id,
     transition: 'request_refund',

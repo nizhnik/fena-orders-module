@@ -1,4 +1,5 @@
 import type { NotificationStatus, OrderAction, OrderStatus, PaymentStatus } from '@fena/contracts';
+import { isRefundable } from './refundable.js';
 
 export function allowedActions(input: {
   orderStatus: OrderStatus;
@@ -15,8 +16,7 @@ export function allowedActions(input: {
       actions.push('approve_payment', 'decline_payment', 'cancel');
     }
   } else if (paymentStatus === 'paid') {
-    // A £0 order (100% coupon) took no money, so there is nothing to refund.
-    if (input.totalMinor > 0) actions.push('request_refund');
+    if (isRefundable({ paymentStatus, totalMinor: input.totalMinor })) actions.push('request_refund');
   } else if (paymentStatus === 'refund_failed') {
     actions.push('retry_refund');
   } else if (paymentStatus === 'expired' || paymentStatus === 'cancelled') {
