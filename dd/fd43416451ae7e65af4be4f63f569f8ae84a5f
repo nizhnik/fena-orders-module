@@ -1,0 +1,42 @@
+packages/core/src/modules/notifications/use-cases/notifications.test.ts
+  s_3a53923afca62e::t_569fb6ea9c7e2a 19,26,41,110-123
+  s_3a53923afca62e::t_ee6e09759875f3 124-126
+packages/core/src/modules/notifications/use-cases/fail-notification.ts
+  s_3a53923afca62e::t_c679de18c3f5da 2,13
+packages/core/src/modules/notifications/use-cases/send-notification.ts
+  s_3a53923afca62e::t_c679de18c3f5da 4,42
+apps/worker/test/worker.test.ts
+  s_3a53923afca62e::t_ae66d4bd0a2f90 88,95
+packages/core/src/modules/orders/order-mapper.ts
+  s_3a53923afca62e::t_c679de18c3f5da 8,36,40
+packages/core/src/shared/safe-error-text.test.ts
+  s_3a53923afca62e::t_5ab3a722a64066 1-19
+packages/core/src/shared/safe-error-text.ts
+  s_3a53923afca62e::t_de54bb6670daa2 1-13
+packages/core/src/modules/refunds/use-cases/fail-refund.ts
+  s_3a53923afca62e::t_c679de18c3f5da 2,8,11,18
+packages/core/src/modules/refunds/use-cases/process-refund.ts
+  s_3a53923afca62e::t_c679de18c3f5da 3,55
+apps/worker/src/register-queues.ts
+  s_3a53923afca62e::t_ae66d4bd0a2f90 1,14-17,21
+packages/core/src/index.ts
+  s_3a53923afca62e::t_ae66d4bd0a2f90 15
+packages/core/src/modules/refunds/use-cases/refunds.test.ts
+  s_3a53923afca62e::t_569fb6ea9c7e2a 138-147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ddfd43416451ae7e65af4be4f63f569f8ae84a5f",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
