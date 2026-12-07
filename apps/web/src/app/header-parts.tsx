@@ -1,14 +1,15 @@
 import type { CustomerDto } from '@fena/contracts';
-import { Badge, Button, Group, Indicator } from '@mantine/core';
+import { Badge, Button, Indicator } from '@mantine/core';
 import { IconLogout, IconShoppingBag } from '@tabler/icons-react';
 
-export function CustomerChip({ customer, onSignOut }: { customer: CustomerDto | null; onSignOut: () => void }) {
+export function CustomerChip({ customer }: { customer: CustomerDto | null }) {
   if (!customer) return null;
+  return <Badge variant="light" size="lg" tt="none">{customer.name} · {customer.orderCurrency}</Badge>;
+}
+
+export function SignOutButton({ onSignOut }: { onSignOut: () => void }) {
   return (
-    <Group gap="xs" wrap="nowrap">
-      <Badge variant="light" size="lg" tt="none">{customer.name} · {customer.orderCurrency}</Badge>
-      <Button variant="subtle" color="gray" size="compact-sm" leftSection={<IconLogout size={14} />} onClick={onSignOut}>Sign out</Button>
-    </Group>
+    <Button variant="subtle" color="gray" size="compact-sm" leftSection={<IconLogout size={14} />} onClick={onSignOut}>Sign out</Button>
   );
 }
 

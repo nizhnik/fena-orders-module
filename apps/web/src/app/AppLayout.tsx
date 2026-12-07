@@ -3,7 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { IconLogout } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import { BasketButton, CustomerChip } from './header-parts';
+import { BasketButton, CustomerChip, SignOutButton } from './header-parts';
 import { useSession } from '../api/session';
 import { useCustomerSession } from '../features/session/useCustomerSession';
 import { closeBasketDrawer, openBasketDrawer, useBasketDrawerOpened } from '../features/shop/basket-drawer';
@@ -40,8 +40,9 @@ export function AppLayout({ devPanel }: AppLayoutProps) {
           <Group gap="md" wrap="nowrap">
             {/* First in the right-aligned group: when it appears it grows leftwards and moves nothing else. */}
             {devPanel}
-            <Group visibleFrom="sm" gap="md"><CustomerChip customer={customer} onSignOut={endSession} /></Group>
+            <Group visibleFrom="sm"><CustomerChip customer={customer} /></Group>
             <BasketButton count={count} onClick={() => { close(); openBasketDrawer(); }} />
+            {customer && <Group visibleFrom="sm"><SignOutButton onSignOut={endSession} /></Group>}
           </Group>
         </Group>
       </AppShell.Header>
