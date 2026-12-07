@@ -28,4 +28,10 @@ describe('ProductCard', () => {
     await userEvent.click(screen.getByRole('button', { name: /add/i }));
     expect(onAdd).toHaveBeenCalledWith('p1');
   });
+
+  it('disables Add once the basket holds all the stock', () => {
+    renderWithProviders(<ProductCard product={productFixture} currency="EUR" onAdd={vi.fn()} limitReached />);
+    expect(screen.getByRole('button', { name: /add/i })).toBeDisabled();
+    expect(screen.getByText('All stock in basket')).toBeInTheDocument();
+  });
 });

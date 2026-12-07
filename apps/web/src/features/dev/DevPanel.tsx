@@ -2,6 +2,7 @@ import { Button, Group, Paper, Slider, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { useMatch } from 'react-router-dom';
 import { useDevOrderTool, useDevSettings, useUpdateDevSettings } from '../../api/dev';
+import { isDevToolsBuild } from '../../lib/dev-tools';
 
 type Rate = 'emailFailureRate' | 'refundFailureRate';
 const RATES: { name: Rate; label: string }[] = [
@@ -9,16 +10,11 @@ const RATES: { name: Rate; label: string }[] = [
   { name: 'refundFailureRate', label: 'Refund failure rate' },
 ];
 
-/**
- * Dev builds, or production builds made with VITE_DEV_TOOLS=true (the docker compose demo).
- * The server stays the real gate: /dev/* routes 404 unless enabled, and then nothing renders.
- */
-const devToolsBuild = (): boolean => import.meta.env.DEV || import.meta.env.VITE_DEV_TOOLS === 'true';
 
-/** Rendered when this is a dev-tools build and GET /dev/settings succeeds. */
+/** Rendered when this is a dev-tools build (see isDevToolsBuild) and GET /dev/settings succeeds; /dev/* 404s otherwise. */
 export function DevPanel() {
   const [opened, { toggle }] = useDisclosure(false);
-  const settings = useDevSettings(devToolsBuild());
+  const settings = useDevSettings(isDevToolsBuild());
   const update = useUpdateDevSettings();
   const orderId = useMatch('/orders/:id')?.params.id;
   const tool = useDevOrderTool(orderId);

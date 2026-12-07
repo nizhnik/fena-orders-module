@@ -6,6 +6,7 @@ import { ErrorAlert } from '../../components/ErrorAlert';
 import { LoadingState } from '../../components/LoadingState';
 import { PageHeader } from '../../components/PageHeader';
 import { ProductCard } from './ProductCard';
+import { isStockLimited, maxQuantityFor } from './stock-limit';
 import { useBasket } from './useBasket';
 
 export function ProductsPage() {
@@ -20,9 +21,13 @@ export function ProductsPage() {
   else {
     body = (
       <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }}>
-        {data.items.map((product) => (
-          <ProductCard key={product.id} product={product} currency={customer?.orderCurrency ?? product.currency} onAdd={basket.add} />
-        ))}
+        {data.items.map((product) => {
+          const inBasket = basket.lines.find((line) => line.productId === product.id)?.quantity ?? 0;
+          return (
+            <ProductCard key={product.id} product={product} currency={customer?.orderCurrency ?? product.currency}
+              limitReached={isStockLimited(product, inBasket)} onAdd={(id) => basket.add(id, maxQuantityFor(product))} />
+          );
+        })}
       </SimpleGrid>
     );
   }

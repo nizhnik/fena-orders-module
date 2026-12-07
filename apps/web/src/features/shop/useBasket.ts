@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { useSession } from '../../api/session';
-import { clampQuantity, readBasket, subscribeBasket, writeBasket, type BasketLine } from './basket-store';
+import { clampQuantity, MAX_QUANTITY, readBasket, subscribeBasket, writeBasket, type BasketLine } from './basket-store';
 
 export type { BasketLine };
 
@@ -16,16 +16,17 @@ export function useBasket() {
     [customerId],
   );
 
+  /** `max` is the product's stock limit (see stock-limit.ts); quantities never go above it. */
   const add = useCallback(
-    (productId: string) => update((current) =>
+    (productId: string, max: number = MAX_QUANTITY) => update((current) =>
       current.some((line) => line.productId === productId)
-        ? current.map((line) => (line.productId === productId ? { ...line, quantity: clampQuantity(line.quantity + 1) } : line))
+        ? current.map((line) => (line.productId === productId ? { ...line, quantity: clampQuantity(line.quantity + 1, max) } : line))
         : [...current, { productId, quantity: 1 }]),
     [update],
   );
   const setQuantity = useCallback(
-    (productId: string, quantity: number) => update((current) =>
-      current.map((line) => (line.productId === productId ? { ...line, quantity: clampQuantity(quantity) } : line))),
+    (productId: string, quantity: number, max: number = MAX_QUANTITY) => update((current) =>
+      current.map((line) => (line.productId === productId ? { ...line, quantity: clampQuantity(quantity, max) } : line))),
     [update],
   );
   const remove = useCallback(

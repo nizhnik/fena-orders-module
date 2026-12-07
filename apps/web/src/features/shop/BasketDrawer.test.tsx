@@ -95,4 +95,39 @@ describe('BasketDrawer', () => {
       vi.useRealTimers();
     }
   });
+
+  it('keeps the previous prices on screen (dimmed) while a changed basket is priced', async () => {
+    let release: () => void = () => undefined;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    const updated = { ...quote, totalMinor: 7377, lines: [{ ...quote.lines[0], quantity: 3 }] };
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/products')) return new Response(JSON.stringify({ items: [productFixture] }));
+      const body = JSON.parse(String(init?.body)) as { lines: { quantity: number }[] };
+      if (body.lines[0]?.quantity === 3) { await pending; return new Response(JSON.stringify(updated)); }
+      return new Response(JSON.stringify(quote));
+    }));
+    renderWithProviders(<BasketDrawer opened onClose={() => undefined} />);
+    expect(await screen.findByText(/49\.18/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Increase quantity of Desk lamp' }));
+    expect(screen.queryByLabelText('Updating prices')).not.toBeInTheDocument();
+    expect(screen.getByText(/49\.18/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Price summary').parentElement).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled();
+
+    release();
+    expect(await screen.findByText(/73\.77/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Updating prices')).not.toBeInTheDocument();
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Checkout' })).toBeEnabled());
+  });
+
+  it('stops at the stock level and says how many are left', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+      url.endsWith('/products')
+        ? new Response(JSON.stringify({ items: [{ ...productFixture, inStock: 2 }] }))
+        : new Response(JSON.stringify(quote))));
+    renderWithProviders(<BasketDrawer opened onClose={() => undefined} />);
+    expect(await screen.findByText('Only 2 left')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Increase quantity of Desk lamp' })).toBeDisabled();
+  });
 });

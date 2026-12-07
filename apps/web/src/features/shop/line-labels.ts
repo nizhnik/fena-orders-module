@@ -5,6 +5,7 @@ export function lineLabels(catalogue: ProductDto[] | undefined, quote: QuoteDto 
   const productOf = (productId: string) => catalogue?.find((item) => item.id === productId);
   const missing = (productId: string) => catalogue !== undefined && !productOf(productId);
   return {
+    productOf,
     nameOf: (productId: string): string =>
       quote?.lines.find((line) => line.productId === productId)?.productName
       ?? productOf(productId)?.name

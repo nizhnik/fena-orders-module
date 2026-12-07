@@ -2,7 +2,7 @@ import {
   OrderDetailDto, OrderListResponse, QuoteDto,
   type CreateOrderRequest, type OrderListQuery, type PaymentOutcome, type QuoteRequest,
 } from '@fena/contracts';
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { apiRequest } from './client';
 import { orderPollInterval } from './order-polling';
 import { queryKeys } from './query-keys';
@@ -18,11 +18,13 @@ function toQueryString(filters: Partial<OrderListQuery>): string {
   return text ? `?${text}` : '';
 }
 
-export function useQuote(request: QuoteRequest | null) {
+/** `keepPrevious` keeps showing the last quote (isPlaceholderData) while a changed request loads. */
+export function useQuote(request: QuoteRequest | null, { keepPrevious = false } = {}) {
   return useQuery({
     queryKey: queryKeys.quote(request),
     queryFn: () => apiRequest('/orders/quote', { method: 'POST', body: request, schema: QuoteDto }),
     enabled: request !== null,
+    placeholderData: keepPrevious ? keepPreviousData : undefined,
   });
 }
 

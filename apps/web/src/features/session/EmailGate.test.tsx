@@ -26,4 +26,21 @@ describe('EmailGate', () => {
     await userEvent.click(screen.getByRole('button', { name: /continue/i }));
     await vi.waitFor(() => expect(sessionStorage.getItem('fena.session.token')).toBe('tok'));
   });
+
+  it('signs in with one click as a demo customer', async () => {
+    respond(200, { token: 'tok', customer: customerFixture });
+    renderWithProviders(<EmailGate />);
+    await userEvent.click(screen.getByRole('button', { name: /bram@example\.com/ }));
+    await vi.waitFor(() => expect(sessionStorage.getItem('fena.session.token')).toBe('tok'));
+    const [, init] = vi.mocked(fetch).mock.calls[0] ?? [];
+    expect(JSON.parse(String(init?.body))).toEqual({ email: 'bram@example.com' });
+  });
+
+  it('hides the demo customers in a production build without VITE_DEV_TOOLS', () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('VITE_DEV_TOOLS', '');
+    renderWithProviders(<EmailGate />);
+    expect(screen.queryByRole('button', { name: /alice@example\.com/ })).not.toBeInTheDocument();
+    vi.unstubAllEnvs();
+  });
 });
