@@ -1,0 +1,42 @@
+packages/core/src/modules/payments/payment-provider.test.ts
+  s_3a53923afca62e::t_565f16fd4fb326 4
+packages/core/src/shared/ports.ts
+  s_3a53923afca62e::t_565f16fd4fb326 16,19
+packages/core/src/modules/notifications/use-cases/notifications.test.ts
+  s_3a53923afca62e::t_0221752018b90f 117,122-124
+packages/core/src/modules/payments/use-cases/attempt-payment.ts
+  s_3a53923afca62e::t_565f16fd4fb326 20,34,38
+packages/core/src/modules/payments/use-cases/record-payment-outcome.ts
+  s_3a53923afca62e::t_565f16fd4fb326 22,63,74-76
+apps/api/test/orders.test.ts
+  s_3a53923afca62e::t_8c632691e5a17b 156,159-162,168
+  s_3a53923afca62e::t_cbd392fd8f84f2 1,95-107
+packages/core/src/modules/payments/use-cases/payments.test.ts
+  s_3a53923afca62e::t_0221752018b90f 151-171
+packages/core/src/modules/notifications/use-cases/resend-notification.ts
+  s_3a53923afca62e::t_565f16fd4fb326 12,25
+packages/core/src/modules/payments/payment-provider.ts
+  s_3a53923afca62e::t_f743ff93a3d7eb 6
+apps/api/src/routes/orders.ts
+  s_3a53923afca62e::t_8c632691e5a17b 48,71
+README.md
+  s_3a53923afca62e::t_4f53e4452ce9d4 184-185,197-199,212
+docs/architecture.md
+  s_3a53923afca62e::t_bdca31e4838371 199,371,405,414-415
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ac83f0cf115e1527522c370eb1cbbd378f076a53",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
