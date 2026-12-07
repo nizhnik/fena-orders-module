@@ -1,0 +1,26 @@
+packages/core/src/modules/orders/domain/allowed-actions.ts
+  s_3a53923afca62e::t_8c21d123321b83 19
+  s_3a53923afca62e::t_3753c7a6e0ef9d 2
+packages/core/src/modules/orders/domain/refundable.ts
+  s_3a53923afca62e::t_8c21d123321b83 1-9
+packages/core/src/modules/refunds/use-cases/request-refund.ts
+  s_3a53923afca62e::t_8c21d123321b83 7,18
+packages/core/src/modules/orders/domain/refundable.test.ts
+  s_3a53923afca62e::t_bedf3df2d78e06 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9a34aa0fe9ffd700eac8c1132ddee623f41d3be3",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
