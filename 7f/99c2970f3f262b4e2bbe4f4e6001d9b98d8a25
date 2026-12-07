@@ -1,0 +1,21 @@
+apps/web/src/features/checkout/useCheckout.ts
+  s_3a53923afca62e::t_0113ad741e1edb 42-46
+apps/web/src/features/checkout/CheckoutPage.test.tsx
+  s_3a53923afca62e::t_3d9c01cb21e5a8 240-262
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7f99c2970f3f262b4e2bbe4f4e6001d9b98d8a25",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
