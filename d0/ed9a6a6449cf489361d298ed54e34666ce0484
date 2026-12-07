@@ -1,0 +1,32 @@
+packages/core/src/modules/notifications/use-cases/resend-notification.ts
+  s_3a53923afca62e::t_cd5b3beb4bbebf 5,16
+packages/core/src/modules/orders/domain/transition-rules.test.ts
+  s_3a53923afca62e::t_2581a8be8585c8 2,47-81
+  s_3a53923afca62e::t_acd0fc5269eb68 82
+packages/core/src/modules/orders/domain/coupon-eligibility.ts
+  s_3a53923afca62e::t_cd5b3beb4bbebf 1,13
+packages/core/src/modules/orders/orders.repository.ts
+  s_3a53923afca62e::t_cd5b3beb4bbebf 6,11,22
+packages/core/src/shared/uuid.test.ts
+  s_3a53923afca62e::t_cd5b3beb4bbebf 1-11
+packages/core/src/modules/orders/domain/pricing.test.ts
+  s_3a53923afca62e::t_2581a8be8585c8 94-101
+packages/core/src/shared/uuid.ts
+  s_3a53923afca62e::t_cd5b3beb4bbebf 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d0ed9a6a6449cf489361d298ed54e34666ce0484",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
