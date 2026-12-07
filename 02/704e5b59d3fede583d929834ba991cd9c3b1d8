@@ -1,0 +1,62 @@
+apps/web/src/features/session/demo-customers.ts
+  s_3a53923afca62e::t_96c4f6fc0bad30 1-6
+apps/web/src/lib/dev-tools.ts
+  s_3a53923afca62e::t_16dc98478efd14 1-5
+apps/web/src/features/dev/DevPanel.tsx
+  s_3a53923afca62e::t_16dc98478efd14 5,14,17
+apps/web/src/features/shop/line-labels.ts
+  s_3a53923afca62e::t_76a107b0a19693 8
+apps/web/src/api/orders.ts
+  s_3a53923afca62e::t_24c85445552bd7 5,21-22,27
+README.md
+  s_3a53923afca62e::t_b510e4f8e2ff43 76,81,122
+apps/web/src/features/session/EmailGate.tsx
+  s_3a53923afca62e::t_96c4f6fc0bad30 1,4-5,12-13,16,38,43-54
+  s_3a53923afca62e::t_e4064edcac1541 55-56
+apps/web/src/features/shop/stock-limit.test.ts
+  s_3a53923afca62e::t_24c85445552bd7 1-25
+apps/web/src/features/shop/useBasket.test.ts
+  s_3a53923afca62e::t_76a107b0a19693 35-44
+  s_3a53923afca62e::t_c516b82940751f 45-54
+apps/web/src/features/shop/ProductCard.test.tsx
+  s_3a53923afca62e::t_852166765e6bd9 31-36
+apps/web/src/features/shop/BasketSummary.tsx
+  s_3a53923afca62e::t_852166765e6bd9 1-27
+apps/web/src/features/shop/BasketDrawer.tsx
+  s_3a53923afca62e::t_852166765e6bd9 2,9,11,25,28-30,43-50,52
+apps/web/src/features/session/EmailGate.test.tsx
+  s_3a53923afca62e::t_96c4f6fc0bad30 29-45
+apps/web/src/features/shop/ProductCard.tsx
+  s_3a53923afca62e::t_852166765e6bd9 5-11,20-21,40
+apps/web/src/features/shop/ProductsPage.tsx
+  s_3a53923afca62e::t_852166765e6bd9 9,24-30
+apps/web/src/features/shop/basket-store.ts
+  s_3a53923afca62e::t_76a107b0a19693 10-11
+  s_3a53923afca62e::t_31092cdf908d46 30-35,43
+apps/web/src/features/shop/BasketDrawer.test.tsx
+  s_3a53923afca62e::t_c516b82940751f 98-132
+apps/web/src/features/shop/BasketLineRow.tsx
+  s_3a53923afca62e::t_852166765e6bd9 3,10-14,18-22,27,33,35-36,38-39,43
+apps/web/src/features/shop/useBasket.ts
+  s_3a53923afca62e::t_76a107b0a19693 3,19,21,23,28-29
+apps/web/src/features/shop/stock-limit.ts
+  s_3a53923afca62e::t_24c85445552bd7 1-15
+docs/glossary.md
+  s_3a53923afca62e::t_5f0abe59fcd8f2 71-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "02704e5b59d3fede583d929834ba991cd9c3b1d8",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
