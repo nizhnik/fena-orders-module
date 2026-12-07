@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import type { Deps } from '../../../shared/deps.js';
 import { withTimeout } from '../../../shared/with-timeout.js';
 import { withTransaction } from '../../../shared/transaction.js';
@@ -12,7 +13,8 @@ async function claimAttempt(deps: Deps, refundId: string) {
     const refund = await trx.selectFrom('refunds').selectAll().where('id', '=', refundId).forUpdate().executeTakeFirst();
     if (!refund) throw new Error(`Refund ${refundId} not found`);
     if (refund.status !== 'pending') return null;
-    await trx.updateTable('refunds').set((eb) => ({ attempts: eb('attempts', '+', 1) })).where('id', '=', refund.id).execute();
+    await trx.updateTable('refunds').set((eb) => ({ attempts: eb('attempts', '+', 1), updated_at: sql`now()` }))
+      .where('id', '=', refund.id).execute();
     const order = await trx.selectFrom('orders').select('currency').where('id', '=', refund.order_id).executeTakeFirstOrThrow();
     return { ...refund, currency: order.currency };
   });

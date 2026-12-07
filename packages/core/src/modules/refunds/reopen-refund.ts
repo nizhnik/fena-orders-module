@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import type { Trx } from '../../db/database.js';
 import type { RefundRow } from '../../db/types.js';
 import type { Queue } from '../../shared/queue.js';
@@ -21,7 +22,7 @@ export async function reopenRefundInTx(
   input: { refundId: string; requestId?: string },
 ): Promise<void> {
   const reopened = await trx.updateTable('refunds')
-    .set({ status: 'pending', failure_reason: null })
+    .set({ status: 'pending', failure_reason: null, updated_at: sql`now()` })
     .where('id', '=', input.refundId).where('status', '=', 'failed')
     .returning('id').executeTakeFirst();
   if (!reopened) throw new Error(`Refund ${input.refundId} is no longer failed`);

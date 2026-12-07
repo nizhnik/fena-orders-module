@@ -6,6 +6,7 @@ export const QUEUES = {
   refundProcess: 'refund.process',
   refundProcessDlq: 'refund.process.dlq',
   purgeIdempotencyKeys: 'maintenance.purge-idempotency-keys',
+  reconcile: 'maintenance.reconcile',
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];

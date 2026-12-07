@@ -3,6 +3,7 @@ import type { JobWithMetadata, PgBoss } from 'pg-boss';
 import { handleNotificationDlq } from './handlers/notification-dlq.js';
 import { handleExpireOrder } from './handlers/expire-order.js';
 import { handleProcessRefund } from './handlers/process-refund.js';
+import { handleReconcile } from './handlers/reconcile.js';
 import { handlePurgeIdempotencyKeys } from './handlers/purge-idempotency-keys.js';
 import { handleRefundDlq } from './handlers/refund-dlq.js';
 import { handleSendNotification } from './handlers/send-notification.js';
@@ -34,7 +35,9 @@ export async function registerQueues(boss: PgBoss, deps: Deps, overrides: QueueO
   await work<JobPayloads['refund.process.dlq']>(QUEUES.refundProcessDlq, (job) =>
     handleRefundDlq(deps, job.data, lastError(job)));
   await work(QUEUES.purgeIdempotencyKeys, () => handlePurgeIdempotencyKeys(deps));
+  await work(QUEUES.reconcile, () => handleReconcile(deps));
 
   await boss.schedule(QUEUES.orderSweepExpired, '* * * * *');
   await boss.schedule(QUEUES.purgeIdempotencyKeys, '0 3 * * *');
+  await boss.schedule(QUEUES.reconcile, '*/5 * * * *');
 }

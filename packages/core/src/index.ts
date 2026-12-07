@@ -39,6 +39,9 @@ export { cancelOrder } from './modules/orders/use-cases/cancel-order.js';
 export { expireOrder } from './modules/orders/use-cases/expire-order.js';
 export { sweepExpiredOrders } from './modules/orders/use-cases/sweep-expired-orders.js';
 
+// Reconciler
+export { reconcileStuckWork, RECONCILE_IDLE_MINUTES } from './modules/reconciler/reconcile-stuck-work.js';
+
 // Payments
 export { attemptPayment } from './modules/payments/use-cases/attempt-payment.js';
 export { recordPaymentOutcome, type PaymentOutcomeInput } from './modules/payments/use-cases/record-payment-outcome.js';

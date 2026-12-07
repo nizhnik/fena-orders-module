@@ -62,6 +62,7 @@ const QUEUE_OPTIONS: ReadonlyArray<readonly [QueueName, Parameters<PgBoss['creat
   [QUEUES.orderExpire, { policy: 'short', retryLimit: 5, retryBackoff: true }],
   [QUEUES.orderSweepExpired, {}],
   [QUEUES.purgeIdempotencyKeys, {}],
+  [QUEUES.reconcile, {}],
 ];
 
 export async function ensureQueues(boss: PgBoss, overrides: QueueOverrides = {}): Promise<void> {

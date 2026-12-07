@@ -7,6 +7,7 @@ import {
 } from '@fena/core/testing';
 import { registerQueues } from '../src/register-queues.js';
 import { purgeIdempotencyKeys } from '../src/handlers/purge-idempotency-keys.js';
+import { handleReconcile } from '../src/handlers/reconcile.js';
 
 const OVERRIDES = {
   'notification.send': { retryDelay: 1, retryLimit: 2 },
@@ -103,5 +104,26 @@ describe('purgeIdempotencyKeys', () => {
     expect(await purgeIdempotencyKeys(base)).toBe(1);
     const keys = await testDb.db.selectFrom('idempotency_keys').select('key').execute();
     expect(keys.map((k) => k.key)).toEqual(['recent']);
+  });
+});
+
+describe('handleReconcile', () => {
+  it('re-enqueues a notification left queued without a job for longer than the threshold', async () => {
+    const { order } = await placeOrder(base);
+    const { id } = await testDb.db.insertInto('notifications').values({
+      order_id: order.id, type: 'order_confirmation', status: 'queued', updated_at: sql`now() - interval '15 minutes'`,
+    }).returning('id').executeTakeFirstOrThrow();
+    await handleReconcile(base);
+    const { rows } = await sql<{ id: string }>`
+      SELECT data->>'notificationId' AS id FROM pgboss.job WHERE name = 'notification.send'`.execute(testDb.db);
+    expect(rows).toEqual([{ id }]);
+  });
+
+  it('is scheduled every 5 minutes by registerQueues', async () => {
+    await registerQueues(base.boss, base, OVERRIDES);
+    const schedules = await base.boss.getSchedules();
+    expect(schedules).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: QUEUES.reconcile, cron: '*/5 * * * *' }),
+    ]));
   });
 });

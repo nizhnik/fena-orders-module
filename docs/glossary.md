@@ -64,6 +64,7 @@ Never call these "state". A *transition* is a change from one status to another.
 | Handler | Worker function processing one queue's jobs. | consumer, processor |
 | DLQ | Dead-letter queue: jobs that exhausted retries. | failed queue |
 | Sweeper | Every-minute cron job that expires overdue orders missed by their delayed job. | cron, poller |
+| Reconciler | Every-5-minutes cron job (`maintenance.reconcile`) that re-enqueues refunds left `pending` and notifications left `queued` with no activity (`updated_at`) for 10 minutes. | retrier, janitor |
 | Idempotency key | Client-generated key making a mutating request safe to repeat. | request id, nonce |
 | Request id | Correlation id for one HTTP request, propagated into logs and jobs. | trace id (unless OpenTelemetry) |
 | Session | Auth stub: token obtained by email lookup, resolving the current customer. | login |

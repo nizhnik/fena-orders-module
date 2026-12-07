@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import type { Deps } from '../../../shared/deps.js';
 import { DomainError } from '../../../shared/errors.js';
 import { withTransaction } from '../../../shared/transaction.js';
@@ -15,7 +16,7 @@ async function claimAttempt(deps: Deps, notificationId: string) {
       .where('id', '=', notificationId).forUpdate().executeTakeFirst();
     if (!n) throw new DomainError('NOTIFICATION_NOT_FOUND', 'Notification not found', { notificationId });
     if (n.status === 'sent') return null;
-    await trx.updateTable('notifications').set((eb) => ({ attempts: eb('attempts', '+', 1) }))
+    await trx.updateTable('notifications').set((eb) => ({ attempts: eb('attempts', '+', 1), updated_at: sql`now()` }))
       .where('id', '=', n.id).execute();
     return n;
   });

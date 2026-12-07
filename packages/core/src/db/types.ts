@@ -109,6 +109,7 @@ export interface RefundsTable {
   provider_reference: string | null;
   requested_at: CreatedAt;
   completed_at: Ts | null;
+  updated_at: Ts;
 }
 
 export interface NotificationsTable {
@@ -120,6 +121,7 @@ export interface NotificationsTable {
   last_error: string | null;
   sent_at: Ts | null;
   created_at: CreatedAt;
+  updated_at: Ts;
 }
 
 export interface OrderEventsTable {

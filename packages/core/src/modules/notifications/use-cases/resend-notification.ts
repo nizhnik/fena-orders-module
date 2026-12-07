@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import type { OrderDetailDto } from '@fena/contracts';
 import type { Deps } from '../../../shared/deps.js';
 import { DomainError } from '../../../shared/errors.js';
@@ -16,7 +17,7 @@ export async function resendNotification(
     const exists = isUuid(input.notificationId) && (await trx.selectFrom('notifications').select('id')
       .where('id', '=', input.notificationId).where('order_id', '=', order.id).executeTakeFirst());
     if (!exists) throw new DomainError('NOTIFICATION_NOT_FOUND', 'Notification not found', { notificationId: input.notificationId });
-    const n = await trx.updateTable('notifications').set({ status: 'queued' })
+    const n = await trx.updateTable('notifications').set({ status: 'queued', updated_at: sql`now()` })
       .where('id', '=', input.notificationId).where('status', '=', 'failed')
       .returning(['id', 'type']).executeTakeFirst();
     if (!n) throw new DomainError('INVALID_TRANSITION', 'Only a failed notification can be resent', { notificationId: input.notificationId });
