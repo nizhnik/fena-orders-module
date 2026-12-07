@@ -1,0 +1,27 @@
+apps/web/src/lib/toast.test.tsx
+  s_3a53923afca62e::t_b509ffd5a572ce 1-14
+apps/web/src/features/orders/action-toasts.ts
+  s_3a53923afca62e::t_310de534afb26e 4-18,20
+apps/web/src/features/orders/action-toasts.test.ts
+  s_3a53923afca62e::t_b509ffd5a572ce 1-16
+apps/web/src/features/orders/useOrderActions.ts
+  s_3a53923afca62e::t_310de534afb26e 12
+apps/web/src/lib/toast.tsx
+  s_3a53923afca62e::t_310de534afb26e 18-21,24-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dd922cb762d60e9d200aef2d42fcd32b110fea61",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
