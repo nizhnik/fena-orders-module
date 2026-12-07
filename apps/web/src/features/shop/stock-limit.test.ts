@@ -1,6 +1,6 @@
 import { productFixture } from '../../test/fixtures';
 import { MAX_QUANTITY } from './basket-store';
-import { isStockLimited, maxQuantityFor } from './stock-limit';
+import { isStockLimited, LOW_STOCK_THRESHOLD, lowStockCount, maxQuantityFor } from './stock-limit';
 
 describe('maxQuantityFor', () => {
   it('caps in-stock products at the stock level', () => {
@@ -21,5 +21,15 @@ describe('isStockLimited', () => {
     expect(isStockLimited(product, 1)).toBe(false);
     expect(isStockLimited(product, 2)).toBe(true);
     expect(isStockLimited({ ...productFixture, inStock: 500 }, MAX_QUANTITY)).toBe(false);
+  });
+});
+
+describe('lowStockCount', () => {
+  it('reports the units left at or below the threshold, only for in-stock products', () => {
+    expect(lowStockCount({ ...productFixture, inStock: LOW_STOCK_THRESHOLD })).toBe(LOW_STOCK_THRESHOLD);
+    expect(lowStockCount({ ...productFixture, inStock: 1 })).toBe(1);
+    expect(lowStockCount({ ...productFixture, inStock: LOW_STOCK_THRESHOLD + 1 })).toBeNull();
+    expect(lowStockCount({ ...productFixture, inStock: 0, availability: 'out_of_stock' })).toBeNull();
+    expect(lowStockCount({ ...productFixture, inStock: -3, availability: 'backorder' })).toBeNull();
   });
 });

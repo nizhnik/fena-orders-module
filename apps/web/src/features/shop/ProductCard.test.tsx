@@ -20,9 +20,15 @@ describe('ProductCard', () => {
     expect(screen.getByRole('button', { name: /add/i })).toBeDisabled();
   });
 
+  it('says how many are left when stock is low', () => {
+    renderWithProviders(<ProductCard product={{ ...productFixture, inStock: 2 }} currency="EUR" onAdd={vi.fn()} />);
+    expect(screen.getByText('Only 2 left')).toBeInTheDocument();
+    expect(screen.queryByText('In stock')).not.toBeInTheDocument();
+  });
+
   it('shows price and adds the product', async () => {
     const onAdd = vi.fn();
-    renderWithProviders(<ProductCard product={productFixture} currency="EUR" onAdd={onAdd} />);
+    renderWithProviders(<ProductCard product={{ ...productFixture, inStock: 20 }} currency="EUR" onAdd={onAdd} />);
     expect(screen.getByText('In stock')).toBeInTheDocument();
     expect(screen.getByText(/19\.99/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /add/i }));

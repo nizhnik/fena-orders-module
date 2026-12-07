@@ -68,7 +68,8 @@ redemptions are kept. Run `docker compose down -v` to start again from the fixtu
 | Walnut Standing Desk (GBP only) · Linen Three-Seat Sofa (EUR only) | "Not available in EUR/GBP" |
 | Ash Bookshelf (stock 0, backorder allowed) | "Backorder" badge; stock goes negative |
 | Noise-Cancelling Headphones (stock 0, no backorder) | "Out of stock" |
-| 27-inch 4K Monitor (stock 1) | Last unit: a second order gets `OUT_OF_STOCK` |
+| 27-inch 4K Monitor (stock 1) | "Only 1 left"; after one order it shows "Out of stock", and a second order gets `OUT_OF_STOCK` |
+| Mechanical Keyboard (stock 10) · Fena Gift Card (stock 50) | Low enough to sell out in a demo; cards say "Only N left" at 5 or fewer |
 | Fena Gift Card (no category) | Not discounted by category coupons |
 
 ## Demo script
@@ -120,7 +121,7 @@ pnpm lint && pnpm typecheck
 pnpm test        # unit + integration; Testcontainers starts its own Postgres (Docker must be running)
 ```
 
-`pnpm test` currently runs 352 tests: contracts 8, core 209, api 29, worker 4, web 102.
+`pnpm test` currently runs 354 tests: contracts 8, core 209, api 29, worker 4, web 104.
 
 - **Domain unit tests:** pricing and rounding edge cases, coupon eligibility, every transition, allowed actions, money helpers.
 - **Integration tests on real Postgres:**
@@ -143,8 +144,9 @@ pnpm e2e
 ```
 
 There are three specs: (a) coupon → decline → approve → confirmation email in Mailpit, (b) expiry from the dev panel →
-Reorder, (c) refund. The last full run passed 3/3. Coupons are single-use, so the e2e global setup resets Alice's
-`WELCOME10` redemption with `psql` inside the compose `postgres` container before each run.
+Reorder, (c) refund. The last full run passed 3/3. Coupons are single-use and refunds don't restock, so before each
+run the e2e global setup uses `psql` inside the compose `postgres` container to reset Alice's `WELCOME10` redemption
+and top the Mechanical Keyboard and Fena Gift Card back up to their seed stock (10 and 50).
 
 ## Business assumptions
 
@@ -191,7 +193,7 @@ The brief leaves these open. Where we made a choice, it is marked *Assumption*. 
 - **One shared rate-limit bucket for all browsers.** The API rate limit is per IP. Behind the compose `web` proxy
   every browser has the same IP, so they share one bucket (100/min, and 10/min on `POST /session`). `trustProxy` is
   not configured.
-- **e2e depends on the compose stack:** it resets Alice's `WELCOME10` redemption with `psql` in its global setup.
+- **e2e depends on the compose stack:** it resets Alice's `WELCOME10` redemption and tops up the stock of the products it buys with `psql` in its global setup.
 - **The seed never updates existing customers or products.** A changed fixture value (price, stock) only applies
   to a fresh database (`docker compose down -v`).
 - **Full refunds only.** There's no partial refund and no 14-day statutory cancellation workflow.

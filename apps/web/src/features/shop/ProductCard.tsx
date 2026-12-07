@@ -4,6 +4,7 @@ import { useTimeout } from '@mantine/hooks';
 import { IconCheck } from '@tabler/icons-react';
 import { useState } from 'react';
 import { MoneyText } from '../../components/MoneyText';
+import { lowStockCount } from './stock-limit';
 
 type ProductCardProps = {
   product: ProductDto;
@@ -25,7 +26,8 @@ export const ADDED_FLASH_MS = 1500;
 
 export function ProductCard({ product, currency, onAdd, limitReached = false }: ProductCardProps) {
   const canAdd = (product.availability === 'in_stock' || product.availability === 'backorder') && !limitReached;
-  const badge = availabilityBadge[product.availability];
+  const lowStock = lowStockCount(product);
+  const badge = lowStock === null ? availabilityBadge[product.availability] : { label: `Only ${lowStock} left`, color: 'orange' };
   const [justAdded, setJustAdded] = useState(false);
   const { start } = useTimeout(() => setJustAdded(false), ADDED_FLASH_MS);
   const add = () => {
