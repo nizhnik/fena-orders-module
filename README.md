@@ -148,7 +148,7 @@ pnpm e2e
 ```
 
 There are three specs: (a) coupon → decline → approve → confirmation email in Mailpit, (b) expiry from the dev panel →
-Reorder, (c) refund. The last full run (2026-12-07, on the `fix/payment-hardening` stack) passed 3/3. Coupons are single-use and refunds don't restock, so before each
+Reorder, (c) refund. The last full run (2026-12-07, against the compose stack) passed 3/3. Coupons are single-use and refunds don't restock, so before each
 run the e2e global setup uses `psql` inside the compose `postgres` container to reset Alice's `WELCOME10` redemption
 and top the Mechanical Keyboard and Fena Gift Card back up to their seed stock (10 and 50).
 
