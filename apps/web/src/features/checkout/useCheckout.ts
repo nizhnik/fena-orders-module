@@ -39,6 +39,11 @@ export function useCheckout() {
     setPriceChanged(false);
   }, [signature, resetKey, resetOrder]);
 
+  // The displayed total is part of the intent too: agreeing to a different amount (re-quote after a
+  // network error) needs a new key. Messages (e.g. "Prices changed") stay, so this only renews the key.
+  const displayedTotalMinor = quote.data?.totalMinor;
+  useEffect(() => resetKey(), [displayedTotalMinor, resetKey]);
+
   const quoteError = quote.error && !isCouponError(quote.error) ? quote.error : null;
   const canPlace = Boolean(quote.data) && !quote.isFetching && !quoteError && !order.isPlacing && email.trim() !== '';
 

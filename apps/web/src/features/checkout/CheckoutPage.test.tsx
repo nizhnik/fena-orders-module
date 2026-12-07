@@ -237,4 +237,27 @@ describe('CheckoutPage', () => {
     const [first, second] = api.calls('/orders');
     expect(keyOf(first)).not.toBe(keyOf(second));
   });
+
+  it('uses a new key when the quote total changes after a network error (a different amount is a new intent)', async () => {
+    let total = 4918;
+    let attempt = 0;
+    const api = stubApi((url) => {
+      if (url.endsWith('/orders/quote')) return ok(quoteOf(total));
+      attempt += 1;
+      if (attempt === 1) throw new TypeError('offline');
+      return ok(order);
+    });
+    const { queryClient } = renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Place order' }));
+    await screen.findByText('We could not reach the server.');
+    total = 5000;
+    await queryClient.invalidateQueries({ queryKey: ['quote'] });
+    await waitFor(() => expect(api.calls('/orders/quote')).toHaveLength(2));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Place order' })).toBeEnabled());
+    await userEvent.click(screen.getByRole('button', { name: 'Place order' }));
+    await screen.findByText('Order page');
+    const [first, second] = api.calls('/orders');
+    expect(bodyOf(second).expectedTotalMinor).toBe(5000);
+    expect(keyOf(first)).not.toBe(keyOf(second));
+  });
 });
