@@ -1,0 +1,38 @@
+packages/core/src/modules/notifications/use-cases/notifications.test.ts
+  s_3a53923afca62e::t_3ae8f5eea7bf6e 125-129,134-136,138
+  s_3a53923afca62e::t_8add669b1f1c8d 124,130-133,137
+packages/core/src/shared/build-deps.ts
+  s_3a53923afca62e::t_64332b469b3c86 16-17,20
+packages/core/src/modules/notifications/smtp-mailer.test.ts
+  s_3a53923afca62e::t_322b61f246c59b 1-12
+packages/core/src/modules/notifications/use-cases/fail-notification.ts
+  s_3a53923afca62e::t_8add669b1f1c8d 5-8,13
+packages/core/src/db/database.ts
+  s_3a53923afca62e::t_64332b469b3c86 8-16,18-23
+packages/core/src/db/database.test.ts
+  s_3a53923afca62e::t_322b61f246c59b 1-13
+packages/core/src/modules/notifications/smtp-mailer.ts
+  s_3a53923afca62e::t_64332b469b3c86 2,6-15,18
+packages/core/src/shared/queue.ts
+  s_3a53923afca62e::t_bab2ef30ed4a50 16-17,54-55,58-59
+packages/core/src/shared/queue.test.ts
+  s_3a53923afca62e::t_5112545fc3fd79 122-132
+apps/api/src/migrate-cli.ts
+  s_3a53923afca62e::t_7f51183d45ac3f 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "610ab015028d9a811eb32b137e2b7dbf24582eaf",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
