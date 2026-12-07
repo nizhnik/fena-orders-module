@@ -1,0 +1,21 @@
+apps/web/src/app/AppLayout.tsx
+  s_3a53923afca62e::t_268cbbaa16c77a 6,43,45
+apps/web/src/app/header-parts.tsx
+  s_3a53923afca62e::t_268cbbaa16c77a 2,5,7-10,12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a00b920d7627a8fd022dc0feef557a583a77a3b8",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
