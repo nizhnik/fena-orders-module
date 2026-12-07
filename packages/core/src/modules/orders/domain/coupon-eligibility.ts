@@ -1,4 +1,4 @@
-import type { Category } from '@fena/contracts';
+import type { Category, ErrorCode } from '@fena/contracts';
 import type { PricingCoupon } from './pricing.js';
 
 export interface CustomerCoupon {
@@ -10,7 +10,7 @@ export interface CustomerCoupon {
 
 export type CouponCheck =
   | { ok: true; coupon: PricingCoupon }
-  | { ok: false; code: 'COUPON_NOT_FOUND' | 'COUPON_EXPIRED' | 'COUPON_NOT_APPLICABLE' | 'COUPON_ALREADY_USED' };
+  | { ok: false; code: Extract<ErrorCode, `COUPON_${string}`> };
 
 export function normalizeCouponCode(raw: string): string {
   return raw.trim().toUpperCase();

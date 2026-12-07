@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { OrderStatus, PaymentStatus } from '@fena/contracts';
 import { ALLOWED_STATUS_PAIRS, TRANSITIONS, nextPair, type TransitionName } from './transition-rules.js';
 
 const names = Object.keys(TRANSITIONS) as TransitionName[];
@@ -41,5 +42,41 @@ describe('transition rules', () => {
   it('request_refund leaves order status unchanged', () => {
     expect(nextPair({ orderStatus: 'confirmed', paymentStatus: 'refund_failed' }, 'request_refund'))
       .toEqual({ orderStatus: 'confirmed', paymentStatus: 'refund_pending' });
+  });
+});
+
+type Row = [TransitionName, OrderStatus, PaymentStatus, OrderStatus, PaymentStatus];
+
+/** Every legal (transition, from-pair) and its exact result, written out by hand from the spec. */
+const EXPECTED: Row[] = [
+  ['pay', 'pending', 'awaiting', 'confirmed', 'paid'],
+  ['expire', 'pending', 'awaiting', 'cancelled', 'expired'],
+  ['cancel', 'pending', 'awaiting', 'cancelled', 'cancelled'],
+  ['request_refund', 'confirmed', 'paid', 'confirmed', 'refund_pending'],
+  ['request_refund', 'confirmed', 'refund_failed', 'confirmed', 'refund_pending'],
+  ['request_refund', 'cancelled', 'refund_failed', 'cancelled', 'refund_pending'],
+  ['late_payment_refund', 'cancelled', 'expired', 'cancelled', 'refund_pending'],
+  ['late_payment_refund', 'cancelled', 'cancelled', 'cancelled', 'refund_pending'],
+  ['refund_succeeded', 'confirmed', 'refund_pending', 'cancelled', 'refunded'],
+  ['refund_succeeded', 'cancelled', 'refund_pending', 'cancelled', 'refunded'],
+  ['refund_failed', 'confirmed', 'refund_pending', 'confirmed', 'refund_failed'],
+  ['refund_failed', 'cancelled', 'refund_pending', 'cancelled', 'refund_failed'],
+];
+
+describe('transition table (exact results)', () => {
+  it.each(EXPECTED)('%s: %s/%s → %s/%s', (t, fromOrder, fromPayment, toOrder, toPayment) => {
+    expect(nextPair({ orderStatus: fromOrder, paymentStatus: fromPayment }, t))
+      .toEqual({ orderStatus: toOrder, paymentStatus: toPayment });
+  });
+
+  it('lists every declared from-pair, and every other (transition, allowed pair) is rejected', () => {
+    const declared = names.flatMap((t) => TRANSITIONS[t].from.map((f) => `${t}:${f.orderStatus}/${f.paymentStatus}`));
+    expect(EXPECTED.map(([t, o, p]) => `${t}:${o}/${p}`).sort()).toEqual(declared.sort());
+    const legal = new Set(declared);
+    for (const t of names) {
+      for (const from of ALLOWED_STATUS_PAIRS) {
+        if (!legal.has(`${t}:${from.orderStatus}/${from.paymentStatus}`)) expect(nextPair(from, t)).toBeNull();
+      }
+    }
   });
 });

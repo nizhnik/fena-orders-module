@@ -3,13 +3,12 @@ import type { DeliveryCountry, OrderDetailDto, QuoteDto } from '@fena/contracts'
 import type { Db, Trx } from '../../db/database.js';
 import type { OrderRow } from '../../db/types.js';
 import { DomainError } from '../../shared/errors.js';
+import { isUuid } from '../../shared/uuid.js';
 import { toOrderDetailDto } from './order-mapper.js';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Order row, scoped to the customer when `customerId` is given; null for malformed ids too. */
 export async function getOrderRow(db: Db | Trx, orderId: string, customerId?: string): Promise<OrderRow | null> {
-  if (!UUID_RE.test(orderId)) return null;
+  if (!isUuid(orderId)) return null;
   let query = db.selectFrom('orders').selectAll().where('id', '=', orderId);
   if (customerId !== undefined) query = query.where('customer_id', '=', customerId);
   return (await query.executeTakeFirst()) ?? null;
@@ -20,7 +19,7 @@ export async function lockOrderRow(
   trx: Trx,
   orderId: string,
 ): Promise<(OrderRow & { past_expiry: boolean }) | null> {
-  if (!UUID_RE.test(orderId)) return null;
+  if (!isUuid(orderId)) return null;
   const row = await trx.selectFrom('orders').selectAll()
     .select(sql<boolean>`expires_at <= now()`.as('past_expiry'))
     .where('id', '=', orderId)

@@ -91,6 +91,14 @@ describe('priceOrder', () => {
   });
 });
 
+describe('per-line VAT rounding', () => {
+  it('rounds VAT on each line, not on the order net (2 × 0.4 → 0, not round(0.8) = 1)', () => {
+    const o = priceOrder([line({ productId: 'a', unitPriceMinor: 2 }), line({ productId: 'b', unitPriceMinor: 2 })], 2000, null);
+    expect(o.lines.map((l) => l.vatMinor)).toEqual([0, 0]);
+    expect(o).toMatchObject({ netMinor: 4, vatMinor: 0, totalMinor: 4 });
+  });
+});
+
 describe('isLineEligible', () => {
   it('is true for any line when coupon has no category', () => {
     expect(isLineEligible({ category: null }, coupon({}))).toBe(true);
