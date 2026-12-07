@@ -17,7 +17,7 @@ export const statusPresentation: {
     awaiting: { label: 'Awaiting payment', color: 'yellow' },
     paid: { label: 'Paid', color: 'green' },
     expired: { label: 'Expired', color: 'gray' },
-    cancelled: { label: 'Cancelled', color: 'gray' },
+    cancelled: { label: 'Payment cancelled', color: 'gray' },
     refund_pending: { label: 'Refund pending', color: 'blue' },
     refund_failed: { label: 'Refund failed', color: 'red' },
     refunded: { label: 'Refunded', color: 'violet' },

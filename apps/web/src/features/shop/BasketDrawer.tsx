@@ -1,33 +1,26 @@
-import type { QuoteRequest } from '@fena/contracts';
 import { Button, Drawer, Divider, Stack } from '@mantine/core';
-import { useDebouncedValue, useMediaQuery } from '@mantine/hooks';
+import { useMediaQuery } from '@mantine/hooks';
+import { notifications } from '@mantine/notifications';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useProducts } from '../../api/products';
-import { useQuote } from '../../api/orders';
 import { EmptyState } from '../../components/EmptyState';
+import { ADDED_TOAST_ID } from './added-to-basket-toast';
 import { BasketLineRow } from './BasketLineRow';
 import { BasketSummary } from './BasketSummary';
-import { lineLabels } from './line-labels';
 import { isStockLimited, maxQuantityFor } from './stock-limit';
-import { useBasket } from './useBasket';
+import { useBasketPricing } from './useBasketPricing';
 
-export const QUOTE_DEBOUNCE_MS = 300;
+export { QUOTE_DEBOUNCE_MS } from './useBasketPricing';
 
 type BasketDrawerProps = { opened: boolean; onClose: () => void };
 
 export function BasketDrawer({ opened, onClose }: BasketDrawerProps) {
-  const basket = useBasket();
   const navigate = useNavigate();
   const isMobile = useMediaQuery('(max-width: 48em)');
-  const products = useProducts(opened);
-  const [debouncedLines] = useDebouncedValue(basket.lines, QUOTE_DEBOUNCE_MS);
-  const request: QuoteRequest | null = opened && debouncedLines.length > 0 ? { lines: debouncedLines } : null;
-  const quote = useQuote(request, { keepPrevious: true });
+  const { basket, quote, updating, canCheckout, currency, lineTotal, productOf, nameOf, isUnavailable } = useBasketPricing(opened);
 
-  const settled = debouncedLines === basket.lines;
-  const updating = !settled || quote.isFetching;
-  const { productOf, nameOf, isUnavailable } = lineLabels(products.data?.items, quote.data);
-  const canCheckout = basket.count > 0 && !updating && quote.isSuccess && !quote.isPlaceholderData;
+  // The basket is now on screen, so the "Added to basket" toast has done its job.
+  useEffect(() => { if (opened) notifications.hide(ADDED_TOAST_ID); }, [opened]);
 
   const checkout = () => {
     onClose();
@@ -39,18 +32,24 @@ export function BasketDrawer({ opened, onClose }: BasketDrawerProps) {
       {basket.count === 0 ? (
         <EmptyState title="Your basket is empty" description="Add something from the products page." action={{ label: 'Browse products', onClick: onClose }} />
       ) : (
-        <Stack>
-          {basket.lines.map((line) => {
-            const product = productOf(line.productId);
-            return (
-              <BasketLineRow key={line.productId} line={line} name={nameOf(line.productId)} unavailable={isUnavailable(line.productId)}
-                max={maxQuantityFor(product)} stockLimited={isStockLimited(product, line.quantity)}
-                onQuantity={basket.setQuantity} onRemove={basket.remove} />
-            );
-          })}
+        <Stack gap="md">
+          <Stack gap={0}>
+            {basket.lines.map((line) => {
+              const product = productOf(line.productId);
+              return (
+                <BasketLineRow key={line.productId} line={line} name={nameOf(line.productId)} unavailable={isUnavailable(line.productId)}
+                  currency={currency} unitPriceMinor={product?.priceMinor ?? null} totalMinor={lineTotal(line.productId)} updating={updating}
+                  max={maxQuantityFor(product)} stockLimited={isStockLimited(product, line.quantity)}
+                  onQuantity={basket.setQuantity} onRemove={basket.remove} />
+              );
+            })}
+          </Stack>
           <Divider />
           <BasketSummary quote={quote.data} error={quote.error} updating={updating} onRetry={() => void quote.refetch()} />
-          <Button disabled={!canCheckout} onClick={checkout}>Checkout</Button>
+          <Stack gap="xs">
+            <Button size="md" disabled={!canCheckout} onClick={checkout}>Checkout</Button>
+            <Button variant="subtle" color="gray" onClick={onClose}>Continue shopping</Button>
+          </Stack>
         </Stack>
       )}
     </Drawer>

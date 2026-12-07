@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { setSession } from '../../api/session-store';
@@ -107,16 +107,18 @@ describe('BasketDrawer', () => {
       return new Response(JSON.stringify(quote));
     }));
     renderWithProviders(<BasketDrawer opened onClose={() => undefined} />);
-    expect(await screen.findByText(/49\.18/)).toBeInTheDocument();
+    const summary = () => within(screen.getByLabelText('Price summary'));
+    await screen.findByLabelText('Price summary');
+    expect(summary().getByText(/49\.18/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Increase quantity of Desk lamp' }));
     expect(screen.queryByLabelText('Updating prices')).not.toBeInTheDocument();
-    expect(screen.getByText(/49\.18/)).toBeInTheDocument();
+    expect(summary().getByText(/49\.18/)).toBeInTheDocument();
     expect(screen.getByLabelText('Price summary').parentElement).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled();
 
     release();
-    expect(await screen.findByText(/73\.77/)).toBeInTheDocument();
+    await vi.waitFor(() => expect(summary().getByText(/73\.77/)).toBeInTheDocument());
     expect(screen.queryByLabelText('Updating prices')).not.toBeInTheDocument();
     await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Checkout' })).toBeEnabled());
   });
@@ -129,5 +131,15 @@ describe('BasketDrawer', () => {
     renderWithProviders(<BasketDrawer opened onClose={() => undefined} />);
     expect(await screen.findByText('Only 2 left')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Increase quantity of Desk lamp' })).toBeDisabled();
+  });
+
+  it('shows unit price, line total and an always-visible remove button on every line', async () => {
+    stubApi(new Response(JSON.stringify(quote)));
+    renderWithProviders(<BasketDrawer opened onClose={() => undefined} />);
+    await screen.findByLabelText('Price summary');
+    const unitPrice = (_: string, el: Element | null) => el?.tagName === 'P' && /19\.99\s*each/.test(el.textContent ?? '');
+    expect(await screen.findByText(unitPrice)).toBeInTheDocument();
+    expect(screen.getAllByText(/49\.18/)).toHaveLength(2); // line total + basket total
+    expect(screen.getByRole('button', { name: 'Remove Desk lamp' })).toBeVisible();
   });
 });

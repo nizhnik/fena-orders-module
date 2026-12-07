@@ -20,7 +20,7 @@ describe('statusPresentation', () => {
     expect(p.awaiting).toEqual({ label: 'Awaiting payment', color: 'yellow' });
     expect(p.paid).toEqual({ label: 'Paid', color: 'green' });
     expect(p.expired).toEqual({ label: 'Expired', color: 'gray' });
-    expect(p.cancelled).toEqual({ label: 'Cancelled', color: 'gray' });
+    expect(p.cancelled).toEqual({ label: 'Payment cancelled', color: 'gray' });
     expect(p.refund_pending).toEqual({ label: 'Refund pending', color: 'blue' });
     expect(p.refund_failed).toEqual({ label: 'Refund failed', color: 'red' });
     expect(p.refunded).toEqual({ label: 'Refunded', color: 'violet' });

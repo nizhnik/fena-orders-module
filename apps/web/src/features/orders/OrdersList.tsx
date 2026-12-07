@@ -4,7 +4,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { Link } from 'react-router-dom';
 import { MoneyText } from '../../components/MoneyText';
 import { StatusBadge } from '../../components/StatusBadge';
-import { formatDate } from '../../lib/format-date';
+import { formatDateTime } from '../../lib/format-date';
 
 const Badges = ({ order }: { order: OrderSummaryDto }) => (
   <Group gap="xs">
@@ -19,19 +19,21 @@ const Reference = ({ order }: { order: OrderSummaryDto }) => (
 
 function OrdersTable({ orders }: { orders: OrderSummaryDto[] }) {
   return (
-    <Table>
+    <Table highlightOnHover verticalSpacing="sm">
       <Table.Thead>
         <Table.Tr>
-          <Table.Th>Reference</Table.Th><Table.Th>Date</Table.Th><Table.Th ta="right">Total</Table.Th><Table.Th>Status</Table.Th>
+          <Table.Th>Reference</Table.Th><Table.Th>Placed</Table.Th><Table.Th>Order</Table.Th><Table.Th>Payment</Table.Th>
+          <Table.Th ta="right">Total</Table.Th>
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
         {orders.map((order) => (
           <Table.Tr key={order.id}>
             <Table.Td><Reference order={order} /></Table.Td>
-            <Table.Td>{formatDate(order.createdAt)}</Table.Td>
-            <Table.Td ta="right"><MoneyText amountMinor={order.totalMinor} currency={order.currency} /></Table.Td>
-            <Table.Td><Badges order={order} /></Table.Td>
+            <Table.Td c="dimmed">{formatDateTime(order.createdAt)}</Table.Td>
+            <Table.Td><StatusBadge kind="order" status={order.orderStatus} /></Table.Td>
+            <Table.Td><StatusBadge kind="payment" status={order.paymentStatus} /></Table.Td>
+            <Table.Td ta="right"><MoneyText amountMinor={order.totalMinor} currency={order.currency} fw={600} /></Table.Td>
           </Table.Tr>
         ))}
       </Table.Tbody>
@@ -48,7 +50,7 @@ function OrdersCards({ orders }: { orders: OrderSummaryDto[] }) {
             <Reference order={order} />
             <MoneyText amountMinor={order.totalMinor} currency={order.currency} fw={600} />
           </Group>
-          <Text size="sm" c="dimmed" mb={6}>{formatDate(order.createdAt)}</Text>
+          <Text size="sm" c="dimmed" mb={6}>{formatDateTime(order.createdAt)}</Text>
           <Badges order={order} />
         </Card>
       ))}

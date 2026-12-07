@@ -87,7 +87,7 @@ Sign in at http://localhost:5173: type an email, or click one of the demo custom
 | Confirmation email | Wait a few seconds | Badge goes from "Email queued" to "Email sent"; the email is in Mailpit with lines, discount, VAT and total |
 | Email retry → failed → resend | Dev tools → **Email failure rate** 100% → pay a new order. Once it shows "Email failed", set the rate to 0% → **Resend email** | Retries with backoff (5 retries, roughly 3–5 minutes), then "Email failed". The order stays Paid. Resend delivers it |
 | Expiry | Place an order and leave it, or Dev tools → **Expire now** | Cancelled / Expired; stock and coupon released; **Reorder** refills the basket |
-| Customer cancellation | Place an order → **Cancel order** → confirm | Cancelled / Cancelled; stock and coupon released at once |
+| Customer cancellation | Place an order → **Cancel order** → confirm | Cancelled / Payment cancelled; stock and coupon released at once |
 | Late payment (beyond the brief) | Place an order → Dev tools → **Simulate late approval** | Approval recorded as late, then Cancelled / Refund pending → Refunded (automatic refund) |
 | Refund | On a paid order → **Request refund** → confirm | Refund pending → Refunded (order Cancelled); a refund email appears in Mailpit |
 | Refund failure → retry | Dev tools → **Refund failure rate** 100% → **Request refund**. Wait for "Refund failed", set the rate to 0% → **Retry refund** | After 5 retries: Refund failed (the money is still held). Retry creates a new refund that succeeds |
@@ -121,7 +121,7 @@ pnpm lint && pnpm typecheck
 pnpm test        # unit + integration; Testcontainers starts its own Postgres (Docker must be running)
 ```
 
-`pnpm test` currently runs 354 tests: contracts 8, core 209, api 29, worker 4, web 104.
+`pnpm test` currently runs 355 tests: contracts 8, core 209, api 29, worker 4, web 105.
 
 - **Domain unit tests:** pricing and rounding edge cases, coupon eligibility, every transition, allowed actions, money helpers.
 - **Integration tests on real Postgres:**

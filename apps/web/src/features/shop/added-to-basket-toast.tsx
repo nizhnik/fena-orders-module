@@ -3,7 +3,7 @@ import { notifications } from '@mantine/notifications';
 import { showToast } from '../../lib/toast';
 import { openBasketDrawer } from './basket-drawer';
 
-const ADDED_TOAST_ID = 'added-to-basket';
+export const ADDED_TOAST_ID = 'added-to-basket';
 
 /** Shopify/ASOS-style confirmation: names the product and offers the basket, without blocking more adds. */
 export function showAddedToBasket(productName: string): void {
