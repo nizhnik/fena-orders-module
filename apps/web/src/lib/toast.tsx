@@ -15,8 +15,13 @@ const TONES = {
 
 export const TOAST_AUTO_CLOSE_MS = 4000;
 
-/** A toast with an `id` replaces the previous one with the same id instead of stacking. */
+/**
+ * A toast with an `id` replaces the previous one with the same id instead of stacking. Announced as a
+ * polite `status` (Mantine's default `alert` would interrupt screen-reader users for a mere confirmation).
+ */
 export function showToast({ title, message, tone = 'success', id }: Toast): void {
   if (id) notifications.hide(id);
-  notifications.show({ id, title, message: message ?? '', autoClose: TOAST_AUTO_CLOSE_MS, withBorder: true, ...TONES[tone] });
+  notifications.show({
+    id, title, message: message ?? '', autoClose: TOAST_AUTO_CLOSE_MS, withBorder: true, role: 'status', ...TONES[tone],
+  });
 }

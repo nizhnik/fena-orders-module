@@ -9,7 +9,7 @@ export function useOrderActions(order: OrderDetailDto, refetch: () => Promise<un
   const signature = (action: string, target: string = order.id) => `${action}:${target}:${state}`;
 
   const approve = useOrderIntent(useAttemptPayment(order.id), refetch, () => signature('approve_payment'), actionToasts.approve);
-  const decline = useOrderIntent(useAttemptPayment(order.id), refetch, () => signature('decline_payment'), actionToasts.decline);
+  const decline = useOrderIntent(useAttemptPayment(order.id), refetch, () => signature('decline_payment'));
   const cancel = useOrderIntent(useCancelOrder(order.id), refetch, () => signature('cancel'), actionToasts.cancel);
   const requestRefund = useOrderIntent(useRequestRefund(order.id), refetch, () => signature('request_refund'), actionToasts.requestRefund);
   const retryRefund = useOrderIntent(useRequestRefund(order.id), refetch, () => signature('retry_refund'), actionToasts.retryRefund);
