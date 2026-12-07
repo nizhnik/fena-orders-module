@@ -104,4 +104,27 @@ describe('reconcileStuckWork (M3/M4)', () => {
     await expect(processRefund(slow, { refundId: refund.id })).rejects.toThrow('provider down');
     expect(await reconcileStuckWork(deps)).toEqual({ refunds: 0, notifications: 0 });
   });
+
+  it('skips a row another transaction holds (a claim in progress) instead of re-enqueueing or waiting for it', async () => {
+    const order = await refundPendingOrder();
+    const refund = await stuckRefund(order.id, 30);
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    let locked: () => void = () => undefined;
+    const isLocked = new Promise<void>((resolve) => { locked = resolve; });
+    const claim = withTransaction(testDb.db, async (trx) => {
+      await trx.selectFrom('refunds').select('id').where('id', '=', refund.id).forUpdate().execute();
+      locked();
+      await held;
+    });
+    await isLocked;
+    const outcome = await Promise.race([
+      reconcileStuckWork(deps),
+      new Promise<'blocked'>((resolve) => setTimeout(() => resolve('blocked'), 2000)),
+    ]);
+    release();
+    await claim;
+    expect(outcome).toEqual({ refunds: 0, notifications: 0 });
+    expect(await jobsFor('refund.process')).toEqual([]);
+  });
 });

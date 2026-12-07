@@ -1,7 +1,7 @@
 import type { Deps } from '../../shared/deps.js';
 import { withTransaction } from '../../shared/transaction.js';
 import {
-  findIdlePendingRefundIds, findIdleQueuedNotificationIds, touchNotifications, touchRefunds,
+  lockIdlePendingRefundIds, lockIdleQueuedNotificationIds, touchNotifications, touchRefunds,
 } from './reconciler.repository.js';
 
 /** Longer than a job's whole retry schedule (5 retries, backoff capped at 300s), so live work is left alone. */
@@ -20,13 +20,16 @@ export async function reconcileStuckWork(
   input: { idleMinutes?: number } = {},
 ): Promise<{ refunds: number; notifications: number }> {
   const minutes = input.idleMinutes ?? RECONCILE_IDLE_MINUTES;
-  const refundIds = await findIdlePendingRefundIds(deps.db, minutes, BATCH_SIZE);
-  const notificationIds = await findIdleQueuedNotificationIds(deps.db, minutes, BATCH_SIZE);
-  await withTransaction(deps.db, async (trx) => {
+  // One transaction: rows are picked under FOR UPDATE SKIP LOCKED, so a claim in progress is never
+  // re-enqueued, and the jobs commit together with the `updated_at` touch.
+  const { refundIds, notificationIds } = await withTransaction(deps.db, async (trx) => {
+    const refundIds = await lockIdlePendingRefundIds(trx, minutes, BATCH_SIZE);
+    const notificationIds = await lockIdleQueuedNotificationIds(trx, minutes, BATCH_SIZE);
     for (const refundId of refundIds) await deps.queue.send(trx, 'refund.process', { refundId });
     for (const notificationId of notificationIds) await deps.queue.send(trx, 'notification.send', { notificationId });
     await touchRefunds(trx, refundIds);
     await touchNotifications(trx, notificationIds);
+    return { refundIds, notificationIds };
   });
   return { refunds: refundIds.length, notifications: notificationIds.length };
 }
