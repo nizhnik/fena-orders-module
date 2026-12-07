@@ -1,0 +1,29 @@
+docs/architecture.md
+  s_3a53923afca62e::t_5806de1c4a64f1 362,422
+  s_3a53923afca62e::t_cbdc7664fbd50d 264,279-281
+  s_3a53923afca62e::t_1d23f2cbc74ba3 164,267,301,304,310
+  s_3a53923afca62e::t_fbd9b607b3965a 1-163,165-263,265-266,268-278,282-300,302-303,305-309,311-361,363-421,423-440
+docs/ai-usage.md
+  s_3a53923afca62e::t_0bb603dbf8fc4f 102-103
+  s_3a53923afca62e::t_e7dc83ab62b524 19,100-101,104
+  s_3a53923afca62e::t_e2fe033d7ebf68 1-18,20-99,105-144
+README.md
+  s_3a53923afca62e::t_a9c356b44fe0f0 1-181,183-228
+  s_3a53923afca62e::t_5806de1c4a64f1 182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "16dd46317c589cb6cf3394b60997f298268eaa6a",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
