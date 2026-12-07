@@ -1,7 +1,16 @@
-import type { ProductDto } from '@fena/contracts';
+import { Category, type ProductDto } from '@fena/contracts';
 
 /** `other` is products without a category (e.g. the gift card). */
-export type CategoryFilter = 'all' | 'furniture' | 'electronics' | 'other';
+export type CategoryFilter = 'all' | Category | 'other';
+
+const capitalise = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** Built from the contracts enum, so a new Category shows up in the filter without a UI change. */
+export const CATEGORY_FILTER_OPTIONS: { value: CategoryFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  ...Category.options.map((category) => ({ value: category, label: capitalise(category) })),
+  { value: 'other', label: 'Other' },
+];
 
 export type ProductFilters = { search: string; category: CategoryFilter; availableOnly: boolean };
 

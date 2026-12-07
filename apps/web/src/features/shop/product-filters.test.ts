@@ -1,6 +1,6 @@
-import type { ProductDto } from '@fena/contracts';
+import { Category, type ProductDto } from '@fena/contracts';
 import { productFixture } from '../../test/fixtures';
-import { filterProducts, NO_FILTERS } from './product-filters';
+import { CATEGORY_FILTER_OPTIONS, filterProducts, NO_FILTERS } from './product-filters';
 
 const product = (id: string, name: string, extra: Partial<ProductDto> = {}): ProductDto => ({ ...productFixture, id, name, ...extra });
 const catalogue = [
@@ -35,5 +35,10 @@ describe('filterProducts', () => {
 
   it('combines filters', () => {
     expect(ids(filterProducts(catalogue, { search: 'h', category: 'electronics', availableOnly: true }))).toEqual(['kb']);
+  });
+
+  it('offers every contracts Category as a filter option, plus "all" and "other"', () => {
+    expect(CATEGORY_FILTER_OPTIONS.map((o) => o.value)).toEqual(['all', ...Category.options, 'other']);
+    expect(CATEGORY_FILTER_OPTIONS.find((o) => o.value === 'furniture')?.label).toBe('Furniture');
   });
 });

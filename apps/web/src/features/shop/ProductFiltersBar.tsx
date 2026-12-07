@@ -1,13 +1,6 @@
 import { CloseButton, Group, SegmentedControl, Switch, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
-import type { CategoryFilter, ProductFilters } from './product-filters';
-
-const CATEGORIES: { value: CategoryFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'furniture', label: 'Furniture' },
-  { value: 'electronics', label: 'Electronics' },
-  { value: 'other', label: 'Other' },
-];
+import { CATEGORY_FILTER_OPTIONS, type CategoryFilter, type ProductFilters } from './product-filters';
 
 type ProductFiltersBarProps = { filters: ProductFilters; onChange: (filters: ProductFilters) => void };
 
@@ -21,7 +14,7 @@ export function ProductFiltersBar({ filters, onChange }: ProductFiltersBarProps)
         rightSection={filters.search ? <CloseButton size="sm" aria-label="Clear search" onClick={() => set({ search: '' })} /> : null}
         style={{ flex: '1 1 220px', maxWidth: 360 }}
       />
-      <SegmentedControl aria-label="Category" data={CATEGORIES} value={filters.category}
+      <SegmentedControl aria-label="Category" data={CATEGORY_FILTER_OPTIONS} value={filters.category}
         onChange={(value) => set({ category: value as CategoryFilter })} />
       <Switch label="Available only" checked={filters.availableOnly} onChange={(event) => set({ availableOnly: event.currentTarget.checked })} />
     </Group>
