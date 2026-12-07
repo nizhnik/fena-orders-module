@@ -8,9 +8,13 @@ type ConfirmActionProps = {
   onConfirm: () => void;
   loading?: boolean;
   color?: string;
+  /** Trigger button style; the modal's confirm button is always filled. */
+  variant?: 'filled' | 'light' | 'default' | 'outline';
+  fullWidth?: boolean;
+  size?: 'sm' | 'md';
 };
 
-export function ConfirmAction({ label, confirmText, onConfirm, loading = false, color }: ConfirmActionProps) {
+export function ConfirmAction({ label, confirmText, onConfirm, loading = false, color, variant = 'light', fullWidth, size }: ConfirmActionProps) {
   const [opened, { open, close }] = useDisclosure(false);
   const [confirmed, setConfirmed] = useState(false);
 
@@ -31,7 +35,7 @@ export function ConfirmAction({ label, confirmText, onConfirm, loading = false, 
 
   return (
     <>
-      <Button color={color} variant="light" onClick={open} disabled={loading}>{label}</Button>
+      <Button color={color} variant={variant} fullWidth={fullWidth} size={size} onClick={open} disabled={loading}>{label}</Button>
       <Modal opened={opened} onClose={loading ? () => undefined : close} title={label} centered closeOnClickOutside={!loading}>
         <Text mb="lg">{confirmText}</Text>
         <Group justify="flex-end">

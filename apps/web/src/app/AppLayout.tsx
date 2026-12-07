@@ -1,9 +1,7 @@
-import { AppShell, Anchor, Burger, Button, Group, Text } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
-import { IconLogout } from '@tabler/icons-react';
+import { AppShell, Anchor, Group } from '@mantine/core';
 import type { ReactNode } from 'react';
 import { Link, Outlet } from 'react-router-dom';
-import { BasketButton, CustomerChip, SignOutButton } from './header-parts';
+import { BasketButton, CustomerMenu } from './header-parts';
 import { useSession } from '../api/session';
 import { useCustomerSession } from '../features/session/useCustomerSession';
 import { closeBasketDrawer, openBasketDrawer, useBasketDrawerOpened } from '../features/shop/basket-drawer';
@@ -15,42 +13,32 @@ type AppLayoutProps = {
   devPanel?: ReactNode;
 };
 
+/** Header: logo on the left; dev tools, Orders, Basket and the customer menu on the right. */
 export function AppLayout({ devPanel }: AppLayoutProps) {
-  const [menuOpened, { toggle, close }] = useDisclosure(false);
   const { customer } = useSession();
   const { signOut } = useCustomerSession();
   const { count } = useBasket();
   const basketOpened = useBasketDrawerOpened();
 
   const endSession = () => {
-    close();
     closeBasketDrawer();
     signOut();
   };
 
   return (
-    <AppShell header={{ height: 60 }} navbar={{ width: 260, breakpoint: 'sm', collapsed: { desktop: true, mobile: !menuOpened } }} padding="md">
+    <AppShell header={{ height: 60 }} padding="md">
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-          <Group gap="md" wrap="nowrap">
-            <Burger opened={menuOpened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Toggle menu" />
-            <Anchor component={Link} to="/products" fw={700} size="lg" underline="never">Fena Shop</Anchor>
-            <Anchor component={Link} to="/orders" visibleFrom="sm">Orders</Anchor>
-          </Group>
-          <Group gap="md" wrap="nowrap">
+          <Anchor component={Link} to="/products" fw={700} size="lg" underline="never" style={{ whiteSpace: 'nowrap' }}>Fena Shop</Anchor>
+          <Group gap="sm" wrap="nowrap">
             {/* First in the right-aligned group: when it appears it grows leftwards and moves nothing else. */}
             {devPanel}
-            <Group visibleFrom="sm"><CustomerChip customer={customer} /></Group>
-            <BasketButton count={count} onClick={() => { close(); openBasketDrawer(); }} />
-            {customer && <Group visibleFrom="sm"><SignOutButton onSignOut={endSession} /></Group>}
+            <Anchor component={Link} to="/orders" c="dark" fw={500} size="sm" px="xs" visibleFrom="sm">Orders</Anchor>
+            <BasketButton count={count} onClick={openBasketDrawer} />
+            {customer && <CustomerMenu customer={customer} onSignOut={endSession} />}
           </Group>
         </Group>
       </AppShell.Header>
-      <AppShell.Navbar p="md">
-        <Anchor component={Link} to="/orders" onClick={close} mb="md">Orders</Anchor>
-        {customer && <Text size="sm" mb="xs">{customer.name} · {customer.orderCurrency}</Text>}
-        {customer && <Button variant="light" color="gray" leftSection={<IconLogout size={16} />} onClick={endSession}>Sign out</Button>}
-      </AppShell.Navbar>
       <AppShell.Main><Outlet /></AppShell.Main>
       <BasketDrawer opened={basketOpened} onClose={closeBasketDrawer} />
     </AppShell>

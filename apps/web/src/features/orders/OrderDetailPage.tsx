@@ -10,7 +10,7 @@ import { PriceSummary } from '../../components/PriceSummary';
 import { StatusBadge } from '../../components/StatusBadge';
 import { formatDateTime } from '../../lib/format-date';
 import { NotificationStatus } from './NotificationStatus';
-import { OrderActions } from './OrderActions';
+import { hasCardActions, OrderActions } from './OrderActions';
 import { OrderTimeline } from './OrderTimeline';
 import { PaymentPanel } from './PaymentPanel';
 import { useOrderActions } from './useOrderActions';
@@ -35,10 +35,14 @@ function OrderView({ order, refetch }: { order: OrderDetailDto; refetch: () => P
           <OrderLinesTable lines={order.lines} currency={order.currency} />
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 5 }}>
-          <Card withBorder><PriceSummary totals={order} currency={order.currency} vatRateBp={order.vatRateBp} couponCode={order.couponCode} /></Card>
+          <Card withBorder>
+            <Stack>
+              <PriceSummary totals={order} currency={order.currency} vatRateBp={order.vatRateBp} couponCode={order.couponCode} />
+              {hasCardActions(order) && <OrderActions order={order} actions={actions} onReorder={reorder} />}
+            </Stack>
+          </Card>
         </Grid.Col>
       </Grid>
-      <OrderActions order={order} actions={actions} onReorder={reorder} />
       <Title order={2} size="h4">Emails</Title>
       <NotificationStatus notifications={order.notifications} />
       <Title order={2} size="h4">Timeline</Title>

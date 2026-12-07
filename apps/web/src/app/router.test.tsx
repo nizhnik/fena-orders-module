@@ -9,7 +9,7 @@ import { routes } from './router';
 
 function renderAt(path: string) {
   return render(
-    <MantineProvider>
+    <MantineProvider env="test">
       <QueryClientProvider client={new QueryClient()}>
         <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />
       </QueryClientProvider>
@@ -44,9 +44,10 @@ describe('router', () => {
       expect(screen.getByRole('button', { name: /basket/i })).toBeInTheDocument();
     });
 
-    it('signs out from the header back to the email gate', async () => {
+    it('signs out from the account menu back to the email gate', async () => {
       renderAt('/orders');
-      await userEvent.click(screen.getAllByRole('button', { name: 'Sign out' })[0]!);
+      await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+      await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
       expect(await screen.findByLabelText(/email/i)).toBeInTheDocument();
       expect(sessionStorage.getItem('fena.session.token')).toBeNull();
     });

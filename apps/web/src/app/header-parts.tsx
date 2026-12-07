@@ -1,15 +1,31 @@
 import type { CustomerDto } from '@fena/contracts';
-import { Badge, Button, Indicator } from '@mantine/core';
-import { IconLogout, IconShoppingBag } from '@tabler/icons-react';
+import { Avatar, Button, Group, Indicator, Menu, Text, UnstyledButton } from '@mantine/core';
+import { IconChevronDown, IconLogout, IconReceipt, IconShoppingBag } from '@tabler/icons-react';
+import { Link } from 'react-router-dom';
 
-export function CustomerChip({ customer }: { customer: CustomerDto | null }) {
-  if (!customer) return null;
-  return <Badge variant="light" size="lg" tt="none">{customer.name} · {customer.orderCurrency}</Badge>;
-}
+const initials = (name: string): string =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('');
 
-export function SignOutButton({ onSignOut }: { onSignOut: () => void }) {
+/** Customer name + currency; the dropdown holds Orders and Sign out. */
+export function CustomerMenu({ customer, onSignOut }: { customer: CustomerDto; onSignOut: () => void }) {
   return (
-    <Button variant="subtle" color="gray" size="compact-sm" leftSection={<IconLogout size={14} />} onClick={onSignOut}>Sign out</Button>
+    <Menu position="bottom-end" width={240} shadow="md">
+      <Menu.Target>
+        <UnstyledButton aria-label="Account menu">
+          <Group gap={8} wrap="nowrap">
+            <Avatar size={32} radius="xl" color="indigo">{initials(customer.name)}</Avatar>
+            <Text size="sm" fw={500} visibleFrom="sm">{customer.name}</Text>
+            <IconChevronDown size={14} />
+          </Group>
+        </UnstyledButton>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Label>{customer.email} · {customer.deliveryCountry} · {customer.orderCurrency}</Menu.Label>
+        <Menu.Item component={Link} to="/orders" leftSection={<IconReceipt size={16} />}>My orders</Menu.Item>
+        <Menu.Divider />
+        <Menu.Item color="red" leftSection={<IconLogout size={16} />} onClick={onSignOut}>Sign out</Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
   );
 }
 

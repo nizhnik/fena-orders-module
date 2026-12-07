@@ -74,11 +74,12 @@ redemptions are kept. Run `docker compose down -v` to start again from the fixtu
 
 ## Demo script
 
-Sign in at http://localhost:5173: type an email, or click one of the demo customers listed under the form (shown only in dev-tools builds, like the compose demo). The **Dev tools** button in the header opens the dev panel.
+Sign in at http://localhost:5173: type an email, or click one of the demo customers listed under the form (shown only in dev-tools builds, like the compose demo). Sign out from the account menu (your name, top right). The **Dev tools** button in the header opens the dev panel.
 
 | Feature | What to do | What you should see |
 |---|---|---|
 | Catalog and pricing | Sign in as Alice | Prices in GBP; badges for "Backorder", "Out of stock" and "Not available" |
+| Search and filters | Products page: type in **Search products**, pick a category, toggle **Available only** | The list narrows in the browser (the catalogue is one short list); "No products match" offers **Clear filters** |
 | Basket and stock | Add the 27-inch 4K Monitor (stock 1), open **Basket**, change quantities | **+** stops at the stock level with "Only 1 left"; the product's **Add** button becomes "All stock in basket". Prices update in place (dimmed while re-pricing). Placing the order still re-checks stock on the server |
 | Action feedback | Click **Add** on a product; then cancel or pay an order | **Add** briefly turns into "Added", and an "Added to basket" toast with **View basket** appears in the bottom-right corner (rapid adds replace it rather than stack). Order actions, placing an order and Reorder each confirm with a toast |
 | Coupon and VAT | Add Oak Dining Chair + Mechanical Keyboard → **Basket** → **Checkout** → **Have a coupon?** → `furniture20` | Only the chair is discounted. VAT 20% is charged on the discounted net. `OLD5` shows an "expired" error |
@@ -92,7 +93,7 @@ Sign in at http://localhost:5173: type an email, or click one of the demo custom
 | Refund | On a paid order → **Request refund** → confirm | Refund pending → Refunded (order Cancelled); a refund email appears in Mailpit |
 | Refund failure → retry | Dev tools → **Refund failure rate** 100% → **Request refund**. Wait for "Refund failed", set the rate to 0% → **Retry refund** | After 5 retries: Refund failed (the money is still held). Retry creates a new refund that succeeds |
 | £0 order | Alice, coupon `FREEBIE` | Confirmed / Paid straight away with no payment step; the email is still sent |
-| Orders list | Header → **Orders** | Order and payment status filters, **Load more** pagination; cards on mobile, table on desktop |
+| Orders list | Header → **Orders** (on mobile: account menu → **My orders**) | Order and payment status filters, **Load more** pagination; cards on mobile, table on desktop |
 | Two workers | `docker compose logs -f worker` | Jobs are handled by `worker-1` and `worker-2` |
 
 ### Restart resilience
@@ -121,7 +122,7 @@ pnpm lint && pnpm typecheck
 pnpm test        # unit + integration; Testcontainers starts its own Postgres (Docker must be running)
 ```
 
-`pnpm test` currently runs 355 tests: contracts 8, core 209, api 29, worker 4, web 105.
+`pnpm test` currently runs 362 tests: contracts 8, core 209, api 29, worker 4, web 112.
 
 - **Domain unit tests:** pricing and rounding edge cases, coupon eligibility, every transition, allowed actions, money helpers.
 - **Integration tests on real Postgres:**
