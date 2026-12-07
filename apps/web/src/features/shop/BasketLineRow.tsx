@@ -27,7 +27,11 @@ type BasketLineRowProps = {
 /** Fixed columns (details · quantity · total · remove) so every row lines up. */
 const ROW_GRID = { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto 5.5rem auto', alignItems: 'center', columnGap: 12 } as const;
 
-/** Memoised: a quantity change re-renders only the line that changed. */
+/**
+ * Memoised: unchanged lines keep the same `line` object, their quoted total and `updating = false`
+ * (only a line whose quantity differs from the quote on screen is re-pricing), so a quantity change
+ * re-renders only the line that changed.
+ */
 export const BasketLineRow = memo(function BasketLineRow({
   line, name, currency, unitPriceMinor, totalMinor, updating = false, unavailable = false, max = MAX_QUANTITY, stockLimited = false, onQuantity, onRemove,
 }: BasketLineRowProps) {
@@ -41,7 +45,7 @@ export const BasketLineRow = memo(function BasketLineRow({
             <Text size="xs" c="dimmed"><MoneyText amountMinor={unitPriceMinor} currency={currency} inherit /> each</Text>
           )}
           {unavailable && <Badge color="red" variant="light" size="xs">Unavailable</Badge>}
-          {stockLimited && <Text size="xs" c="orange">Only {max} left</Text>}
+          {stockLimited && <Text size="xs" c="orange.9">Only {max} left</Text>}
         </Group>
       </Stack>
       <Group gap={4} wrap="nowrap">

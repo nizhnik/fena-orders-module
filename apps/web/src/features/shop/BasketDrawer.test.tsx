@@ -123,6 +123,37 @@ describe('BasketDrawer', () => {
     await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Checkout' })).toBeEnabled());
   });
 
+  it('dims only the line being re-priced; unchanged lines keep their total at full strength', async () => {
+    writeBasket(customerFixture.id, [{ productId: 'p1', quantity: 2 }, { productId: 'p2', quantity: 1 }]);
+    const pen = { ...productFixture, id: 'p2', name: 'Fountain pen', priceMinor: 1000 };
+    const penLine = { ...quote.lines[0]!, productId: 'p2', productName: 'Fountain pen', unitPriceMinor: 1000, quantity: 1,
+      subtotalMinor: 1000, netMinor: 1000, vatMinor: 230, totalMinor: 1230 };
+    const both = { ...quote, lines: [quote.lines[0]!, penLine] };
+    let release: () => void = () => undefined;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/products')) return new Response(JSON.stringify({ items: [productFixture, pen] }));
+      const body = JSON.parse(String(init?.body)) as { lines: { quantity: number }[] };
+      if (body.lines[0]?.quantity === 3) {
+        await pending;
+        return new Response(JSON.stringify({ ...both, lines: [{ ...quote.lines[0]!, quantity: 3, totalMinor: 7377 }, penLine] }));
+      }
+      return new Response(JSON.stringify(both));
+    }));
+    renderWithProviders(<BasketDrawer opened onClose={() => undefined} />);
+    await screen.findByLabelText('Price summary');
+    // The line total is the <p> wrapping the amount (the "each" price and the summary are elsewhere).
+    const lineTotal = (text: RegExp) => screen.getAllByText(text)
+      .map((el) => el.closest('p')).find((p) => p !== null && !/each/.test(p.textContent ?? '') && !p.closest('[aria-label="Price summary"]'))!;
+
+    await userEvent.click(screen.getByRole('button', { name: 'Increase quantity of Desk lamp' }));
+    expect(lineTotal(/49\.18/)).toHaveStyle({ opacity: '0.55' });
+    expect(lineTotal(/12\.30/)).toHaveStyle({ opacity: '1' });
+
+    release();
+    await vi.waitFor(() => expect(lineTotal(/73\.77/)).toHaveStyle({ opacity: '1' }));
+  });
+
   it('stops at the stock level and says how many are left', async () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string) =>
       url.endsWith('/products')

@@ -17,7 +17,7 @@ type BasketDrawerProps = { opened: boolean; onClose: () => void };
 export function BasketDrawer({ opened, onClose }: BasketDrawerProps) {
   const navigate = useNavigate();
   const isMobile = useMediaQuery('(max-width: 48em)');
-  const { basket, quote, updating, canCheckout, currency, lineTotal, productOf, nameOf, isUnavailable } = useBasketPricing(opened);
+  const { basket, quote, updating, canCheckout, currency, lineTotal, isRepricing, productOf, nameOf, isUnavailable } = useBasketPricing(opened);
 
   // The basket is now on screen, so the "Added to basket" toast has done its job.
   useEffect(() => { if (opened) notifications.hide(ADDED_TOAST_ID); }, [opened]);
@@ -38,7 +38,7 @@ export function BasketDrawer({ opened, onClose }: BasketDrawerProps) {
               const product = productOf(line.productId);
               return (
                 <BasketLineRow key={line.productId} line={line} name={nameOf(line.productId)} unavailable={isUnavailable(line.productId)}
-                  currency={currency} unitPriceMinor={product?.priceMinor ?? null} totalMinor={lineTotal(line.productId)} updating={updating}
+                  currency={currency} unitPriceMinor={product?.priceMinor ?? null} totalMinor={lineTotal(line.productId)} updating={isRepricing(line)}
                   max={maxQuantityFor(product)} stockLimited={isStockLimited(product, line.quantity)}
                   onQuantity={basket.setQuantity} onRemove={basket.remove} />
               );
