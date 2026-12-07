@@ -1,0 +1,21 @@
+README.md
+  s_3a53923afca62e::t_0760b7d9c6d631 82
+apps/web/src/app/providers.tsx
+  s_3a53923afca62e::t_0760b7d9c6d631 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c60bc3cd96b2bfd236bdfdcb8b35c7ab683f68a4",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
