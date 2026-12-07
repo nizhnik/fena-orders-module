@@ -324,7 +324,7 @@ sequenceDiagram
     Q->>Wk: refund.process.dlq
     Wk->>DB: refund failed, transition refund_failed → payment refund_failed
   end
-  opt provider success arrives after the DLQ gave up (late success)
+  opt our handler outlived the DLQ (job expiry, reconciler duplicate) and its provider call succeeds (late success)
     Wk->>DB: refund failed → succeeded, transition refund_succeeded (from refund_failed) → cancelled/refunded, one email
   end
   Note over Q,Wk: Reconciler (every 5 min): a refund still pending with no activity for 10 min gets refund.process again
@@ -333,8 +333,10 @@ sequenceDiagram
 A retry never creates a second refund: the provider sees the same refund id, so if the first call actually paid out
 (a timeout, or a DB outage after the provider succeeded), it dedupes instead of refunding twice. A provider call is
 cut off after `PROVIDER_TIMEOUT_MS` (default 20s), well below the 60s job expiry, so a hung call fails and retries
-instead of outliving its job. If the original call still succeeds after the DLQ marked the refund failed, `complete()`
-accepts it and the order ends `refunded`.
+instead of outliving its job. A timed-out call's result is ignored; the next retry uses the same refund id, so a real
+provider returns the earlier success. `complete()` also accepts a success from a handler that outlived the DLQ (the
+refund is already `failed`), and the order ends `refunded`. The reconciler picks idle rows `FOR UPDATE SKIP LOCKED`
+inside its transaction, so it never re-enqueues a refund whose attempt is being claimed.
 
 ## Status model
 
@@ -443,8 +445,11 @@ except through a transition.
   same refund id as its idempotency reference. This also covers **Retry refund** after `refund_failed`: it re-opens the
   same refund rather than creating a new one, so a refund that was actually paid out (timeout, DB outage) is not paid
   twice. A real provider must honour that reference; the simulated one ignores it.
-- A timed-out provider call is abandoned, not cancelled: it may still complete at the provider. Its success is then
-  accepted late (`refund_failed → refunded`), and a retry is deduped by the refund id.
+- A timed-out provider call is abandoned, not cancelled: it may still complete at the provider, and nothing observes
+  that result. For a refund, the next retry (job retry, or **Retry refund** after `refund_failed`) uses the same refund
+  id, so a real provider returns the earlier success. `complete()` separately accepts a success from a handler that
+  outlived the DLQ (`refund_failed → refunded`). For a payment, a timed-out authorisation that actually succeeded at
+  the provider is only picked up if the customer retries with the same key, or (in production) a webhook arrives.
 
 ## Security
 

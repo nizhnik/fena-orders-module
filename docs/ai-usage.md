@@ -137,7 +137,7 @@ Each task was reviewed by an agent that hadn't written it. Some of the useful ca
   A provider call that outlived the 60s job (no timeout), or a DB outage after the provider succeeded, ends in
   `refund_failed` with the money already returned. The docs had claimed the refund-id idempotency reference covered
   retries; it only covered job retries. The fix re-opens the *same* refund on retry (same id → the provider dedupes),
-  accepts a provider success that arrives after the DLQ (`refund_failed → refunded`), and bounds provider calls with
+  accepts a success from a handler that outlived the DLQ (`refund_failed → refunded`), and bounds provider calls with
   `PROVIDER_TIMEOUT_MS` (20s, below the job expiry). The same audit led to refusing customer approvals after expiry,
   a reconciler for stuck refunds/notifications, masking emails in error text, and closing a concurrent
   same-key/different-body gap on `POST /orders`.
@@ -165,7 +165,8 @@ Each task was reviewed by an agent that hadn't written it. Some of the useful ca
   blinks after changing it … it rerenders whole basket content"* and asked whether a basket could go over the stock
   level. The AI assistant traced the blink to the price summary being replaced by a skeleton on every quantity change.
   It also found that every line object was re-created on each change. The fix keeps the previous quote on screen,
-  dimmed, memoises the rows and keeps unchanged lines as the same objects. It also caps quantities at the stock level
+  dimmed, memoises the rows and keeps unchanged lines as the same objects; a later review found every row still
+  re-rendered (a shared `updating` flag), so now only the re-priced line dims and re-renders. It also caps quantities at the stock level
   and adds one-click demo-customer sign-in, each with tests.
 
 Everything in the README and `docs/architecture.md` was checked against the code: diagrams against `QUEUES`,

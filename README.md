@@ -123,7 +123,7 @@ pnpm lint && pnpm typecheck
 pnpm test        # unit + integration; Testcontainers starts its own Postgres (Docker must be running)
 ```
 
-`pnpm test` currently runs 391 tests: contracts 8, core 233, api 30, worker 6, web 114.
+`pnpm test` currently runs 406 tests: contracts 8, core 242, api 30, worker 6, web 120.
 
 - **Domain unit tests:** pricing and rounding edge cases, coupon eligibility, every transition, allowed actions, money helpers.
 - **Integration tests on real Postgres:**
@@ -148,7 +148,7 @@ pnpm e2e
 ```
 
 There are three specs: (a) coupon → decline → approve → confirmation email in Mailpit, (b) expiry from the dev panel →
-Reorder, (c) refund. The last full run passed 3/3. Coupons are single-use and refunds don't restock, so before each
+Reorder, (c) refund. The last full run (2026-12-07, on the `fix/payment-hardening` stack) passed 3/3. Coupons are single-use and refunds don't restock, so before each
 run the e2e global setup uses `psql` inside the compose `postgres` container to reset Alice's `WELCOME10` redemption
 and top the Mechanical Keyboard and Fena Gift Card back up to their seed stock (10 and 50).
 
@@ -203,9 +203,11 @@ The brief leaves these open. Where we made a choice, it is marked *Assumption*. 
   not configured.
 - **Rate-limit counters are per API instance (in memory).** With N API instances the effective limit is N× the
   configured one.
-- **Provider calls are abandoned, not cancelled, on timeout** (`PROVIDER_TIMEOUT_MS`, default 20s). The provider may
-  still complete the call; a refund's late success is accepted, and retries reuse the refund id / payment key so a
-  real provider dedupes them. The simulated providers ignore those references.
+- **Provider calls are abandoned, not cancelled, on timeout** (`PROVIDER_TIMEOUT_MS`, default 20s). A timed-out call's
+  result is ignored. The next refund retry uses the same refund id, so a real provider returns the earlier success
+  instead of paying twice; `complete()` also accepts a success from a handler that outlived the DLQ. A timed-out
+  payment authorisation that actually succeeded is only picked up if the customer retries (same key) or a webhook
+  arrives (production). The simulated providers ignore those references.
 - **pg-boss keeps the raw error of a failed job** in its own `pgboss.job` table. Our columns, events, logs and API
   responses mask email addresses, but that internal table is not rewritten.
 - **e2e depends on the compose stack:** it resets Alice's `WELCOME10` redemption and tops up the stock of the products it buys with `psql` in its global setup.
