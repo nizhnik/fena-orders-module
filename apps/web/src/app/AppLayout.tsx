@@ -35,7 +35,7 @@ export function AppLayout({ devPanel }: AppLayoutProps) {
             {devPanel}
             <Anchor component={Link} to="/orders" c="dark" fw={500} size="sm" px="xs" visibleFrom="sm">Orders</Anchor>
             <BasketButton count={count} onClick={openBasketDrawer} />
-            {customer && <CustomerMenu customer={customer} onSignOut={endSession} />}
+            {customer && <CustomerMenu customer={customer} basketCount={count} onOpenBasket={openBasketDrawer} onSignOut={endSession} />}
           </Group>
         </Group>
       </AppShell.Header>

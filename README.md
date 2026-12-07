@@ -93,7 +93,7 @@ Sign in at http://localhost:5173: type an email, or click one of the demo custom
 | Refund | On a paid order → **Request refund** → confirm | Refund pending → Refunded (order Cancelled); a refund email appears in Mailpit |
 | Refund failure → retry | Dev tools → **Refund failure rate** 100% → **Request refund**. Wait for "Refund failed", set the rate to 0% → **Retry refund** | After 5 retries: Refund failed (the money is still held). Retry creates a new refund that succeeds |
 | £0 order | Alice, coupon `FREEBIE` | Confirmed / Paid straight away with no payment step; the email is still sent |
-| Orders list | Header → **Orders** (on mobile: account menu → **My orders**) | Order and payment status filters, **Load more** pagination; cards on mobile, table on desktop |
+| Orders list | Header → **Orders** (also in the account menu: **Orders**, **Basket**, **Sign out**) | Order and payment status filters, **Load more** pagination; cards on mobile, table on desktop |
 | Two workers | `docker compose logs -f worker` | Jobs are handled by `worker-1` and `worker-2` |
 
 ### Restart resilience
@@ -122,7 +122,7 @@ pnpm lint && pnpm typecheck
 pnpm test        # unit + integration; Testcontainers starts its own Postgres (Docker must be running)
 ```
 
-`pnpm test` currently runs 362 tests: contracts 8, core 209, api 29, worker 4, web 112.
+`pnpm test` currently runs 363 tests: contracts 8, core 209, api 29, worker 4, web 113.
 
 - **Domain unit tests:** pricing and rounding edge cases, coupon eligibility, every transition, allowed actions, money helpers.
 - **Integration tests on real Postgres:**

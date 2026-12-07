@@ -44,6 +44,13 @@ describe('router', () => {
       expect(screen.getByRole('button', { name: /basket/i })).toBeInTheDocument();
     });
 
+    it('account menu offers Orders and Basket, named as in the header', async () => {
+      renderAt('/orders');
+      await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+      expect(await screen.findByRole('menuitem', { name: 'Orders' })).toHaveAttribute('href', '/orders');
+      expect(screen.getByRole('menuitem', { name: 'Basket' })).toBeInTheDocument();
+    });
+
     it('signs out from the account menu back to the email gate', async () => {
       renderAt('/orders');
       await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
