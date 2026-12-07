@@ -117,9 +117,9 @@ flowchart LR
 | `order.expire` | Enqueued with the order, `startAfter = expiresAt` | policy `short`, singleton per order id, 5 retries | `expireOrder` |
 | `order.sweep-expired` | Cron `* * * * *` | | Expires up to 100 due orders, each in its own transaction |
 | `notification.send` | Enqueued with `→ paid` / refund success, and on resend | policy `short`, singleton per notification id, 5 retries with backoff (5s → max 300s), DLQ | `sendNotification` |
-| `notification.send.dlq` | Retries exhausted | | `failNotification` → `failed` + event |
+| `notification.send.dlq` | Retries exhausted | 10 retries with backoff (10s → max 300s) | `failNotification` → `failed` + event (only from `queued`) |
 | `refund.process` | Enqueued with the refund request | 5 retries with backoff, DLQ | `processRefund` |
-| `refund.process.dlq` | Retries exhausted | | `failRefund` → refund `failed`, payment `refund_failed` |
+| `refund.process.dlq` | Retries exhausted | 10 retries with backoff (10s → max 300s) | `failRefund` → refund `failed`, payment `refund_failed` |
 | `maintenance.purge-idempotency-keys` | Cron `0 3 * * *` | | Deletes keys older than 24h and expired sessions |
 
 ### API (`/api/v1`)
@@ -351,7 +351,7 @@ stateDiagram-v2
 
 | Order · payment | Meaning | `allowedActions` |
 |---|---|---|
-| pending · awaiting | Unpaid, maybe with declined attempts | `approve_payment`, `decline_payment`, `cancel` (only before `expiresAt`) |
+| pending · awaiting | Unpaid, maybe with declined attempts | `approve_payment`, `decline_payment` and `cancel`, all three only while `now < expiresAt` (none once it has passed, even before the expiry job runs) |
 | confirmed · paid | Paid | `request_refund` |
 | confirmed · refund_pending | Refund in progress | — |
 | confirmed · refund_failed / cancelled · refund_failed | Refund failed after all retries; the money is still held | `retry_refund` |
@@ -379,7 +379,7 @@ except through a transition.
 
 | Decision | Why | Rejected alternatives |
 |---|---|---|
-| **PostgreSQL as the job queue (pg-boss)** | A job is inserted in the **same transaction** as the state change it belongs to, which gives outbox semantics for free. It brings delayed jobs, retries, DLQs, singleton keys and cron, is safe with several workers, and needs one infrastructure component | Redis + BullMQ: the DB and queue can't commit together, so it would need an outbox + relay anyway. Hand-rolled `SKIP LOCKED` polling: re-implements retries, backoff and DLQs |
+| **PostgreSQL as the job queue (pg-boss)** | A job is inserted in the **same transaction** as the status change it belongs to, which gives outbox semantics for free. It brings delayed jobs, retries, DLQs, singleton keys and cron, is safe with several workers, and needs one infrastructure component | Redis + BullMQ: the DB and queue can't commit together, so it would need an outbox + relay anyway. Hand-rolled `SKIP LOCKED` polling: re-implements retries, backoff and DLQs |
 | **Separate api and worker processes** from one codebase | Different workloads scale independently; background work never runs inside a request (brief §5) | Running jobs inside the API process |
 | **Modular monolith, feature-first, functions over classes** | Small files, explicit `(deps, input)` use cases, no DI container. Easy to read and test | Microservices (no requirement drives them); NestJS-style service classes |
 | **Fastify 5 + Zod** (`fastify-type-provider-zod`) | Small, schema validation and pino logging built in, graceful `close()`. Zod schemas are shared with the web app through `contracts` | Express (more glue code); NestJS (heavier than needed) |
@@ -396,10 +396,10 @@ except through a transition.
 
 | Concern | How it's handled |
 |---|---|
-| Atomic state changes | Each use case runs in one transaction (`withTransaction`, retried up to 3 times on deadlock `40P01` or serialization failure `40001`). The state change, events, counters and job enqueue commit together |
+| Atomic transitions | Each use case runs in one transaction (`withTransaction`, retried up to 3 times on deadlock `40P01` or serialization failure `40001`). The status change, events, counters and job enqueue commit together |
 | Concurrent actions | Guarded transitions (0 rows means a typed conflict, never an overwrite); atomic stock decrement in ascending product id order; partial unique indexes on coupon redemptions and active refunds; unique `(order_id, type)` on notifications; `FOR UPDATE` on the order while recording a payment |
 | No lost work | Jobs are rows in Postgres, enqueued in the same transaction, delivered at least once, and survive restarts. They are not lost if a worker dies mid-job |
-| Idempotent handlers | Each handler re-reads state and exits if the work is done: expire on a non-awaiting order, send on a `sent` notification, process on a non-pending refund. DLQ handlers are guarded too |
+| Idempotent handlers | Each handler re-reads the row and exits if the work is done: expire on a non-awaiting order, send on a `sent` notification, process on a non-pending refund. DLQ handlers are guarded too |
 | Failures stay visible | After retries run out, the notification is `failed` or the payment is `refund_failed`, with an order event, and the customer gets **Resend email** / **Retry refund**. An email failure never changes the order or payment status |
 | Safety nets | The expiry sweeper runs every minute; each order expires in its own transaction, so one bad order can't stall the rest. A daily job purges idempotency keys and expired sessions |
 | Network I/O | Provider and SMTP calls happen outside DB transactions. `statement_timeout` is 5s; SMTP connection, greeting and socket timeouts are 15s; email and refund jobs expire after 60s. Dead-letter handlers retry up to 10 times with backoff, so a short DB outage can't leave a refund `pending` or a notification `queued` |
@@ -421,7 +421,7 @@ except through a transition.
 | Concern | How it's handled |
 |---|---|
 | Authentication | Out of scope (brief §6). As a stand-in, `POST /session` exchanges a known email for a random 32-byte bearer token, and only its hash is stored; sessions expire after 24h. The `request-context` plugin is the only place to swap in IdP/JWT; use cases don't change |
-| Authorisation | Every order query is scoped to the session customer. Another customer's order returns `404`, not `403`. Idempotency keys are scoped per customer + route |
+| Authorisation | Every order query is scoped to the session customer. Another customer's order returns `404`, not `403`. Idempotency keys are scoped per customer + route. `POST /orders` with any email other than the session customer's returns `403 EMAIL_MISMATCH`, whether or not that email exists (the spec table's `404 CUSTOMER_NOT_FOUND` would let it be used to probe for customers) |
 | Money integrity | The client sends product ids, quantities, a coupon code and the total it saw, never prices. The server re-prices everything, and a different total returns `409 QUOTE_CHANGED` |
 | Input validation | Zod on every route (strict objects, integer bounds, UUID params); 64 KiB body limit |
 | Injection | Parameterised SQL through Kysely only; every value in email templates is HTML-escaped |

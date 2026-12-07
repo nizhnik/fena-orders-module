@@ -8,6 +8,7 @@ open-banking payment. They then get a confirmation email and can request a full 
 - **Backend:** Node.js + TypeScript (Fastify API and a separate pg-boss worker), PostgreSQL 17.
 - **Frontend:** React 19 + Vite + Mantine + TanStack Query.
 - **Simulated:** payment provider, refund provider and auth. Email goes over real SMTP to Mailpit.
+- **Repository:** _GitHub link to be added on hand-in_.
 
 | Document | What's in it |
 |---|---|
@@ -117,7 +118,7 @@ pnpm lint && pnpm typecheck
 pnpm test        # unit + integration; Testcontainers starts its own Postgres (Docker must be running)
 ```
 
-`pnpm test` currently runs 313 tests: contracts 8, core 186, api 28, worker 4, web 87.
+`pnpm test` currently runs 338 tests: contracts 8, core 209, api 29, worker 4, web 88.
 
 - **Domain unit tests:** pricing and rounding edge cases, coupon eligibility, every transition, allowed actions, money helpers.
 - **Integration tests on real Postgres:**

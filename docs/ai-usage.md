@@ -13,7 +13,7 @@ quoted from that session, lightly trimmed (`…`). The engineer's messages are q
 | **Research** | Ran three research tracks in parallel: UI patterns, business rules (VAT, coupons, stock, payment statuses) and architecture/stack. Cited sources | Asked for it (*"research similar apps … what architecture to use as well as stack"*) and for a comparison with real systems |
 | **Design** | Wrote the design doc, `docs/glossary.md` and `CLAUDE.md`. A fresh reviewer agent ("builder check") then read the design as if it had to build from it alone | Chose Postgres + pg-boss (option A of three). Asked for the glossary and a clean, small-file architecture. Asked for a reliability and security pass. Answered the open questions: no seed data was supplied; customers *can* cancel |
 | **Planning** | Wrote a 20-task TDD plan with exact interfaces between tasks, and found and fixed a task-ordering bug in it | Chose **subagent-driven** execution over the cheaper single-session option |
-| **Implementation** | A controller session sent each task to a fresh implementer agent. Implementers wrote a failing test first, then the code, and committed | Not involved task by task. Every build-time ruling is in a ledger (`.superpowers/sdd/…/progress.md`) with its reason and "cost if wrong", so it can be audited |
+| **Implementation** | A controller session sent each task to a fresh implementer agent. Implementers wrote a failing test first, then the code, and committed | Not involved task by task. Every build-time ruling went into a local build ledger (kept outside the repository) with its reason and "cost if wrong", so it could be audited |
 | **Review and verification** | A fresh reviewer agent checked every task against its brief and the spec. Findings went into fix rounds, which were re-reviewed. Minor findings were logged | Owns the final review; these docs list every known limitation the reviews left open |
 
 Guardrails that kept the AI consistent across more than 50 agent runs (implementers, reviewers, researchers):
@@ -99,7 +99,7 @@ Each task was reviewed by an agent that hadn't written it. Some of the useful ca
 
 - **The sweeper ran all due orders in one transaction.** The plan specified a single-transaction batch. The
   reviewer flagged that cross-order deadlocks, or a single poison order, would roll back all 100 orders, and the
-  failure would recur every minute. The ruling in the ledger reads: *"spec §6.6 makes the sweeper a safety net; one poison
+  failure would recur every minute. The ruling in the local build ledger reads: *"spec §6.6 makes the sweeper a safety net; one poison
   order or a cross-order deadlock must not stall it"*. The fix reads the due ids without locks, then expires each order in
   its own transaction and logs failures per order (`sweep-expired-orders.ts`).
 - **A safety guard broke idempotent replay.** To avoid calling the payment provider for an order that can't accept
@@ -116,6 +116,17 @@ Each task was reviewed by an agent that hadn't written it. Some of the useful ca
   The fix derives each key from an intent signature (`useIntentKey`).
 - **The confirm dialog closed before the mutation finished,** so its loading state was never visible and the button
   could be clicked again. The fix keeps it open while loading and disables the trigger.
+- **The final whole-branch review corrected an earlier claim about dead-letter queues.** The DLQ rows in the queue
+  table had no retry options, and they had been treated as "no retries". The reviewer checked pg-boss's defaults:
+  > DLQ queues created with `{}` → pg-boss defaults retry_limit 2, retry_delay 0. A ~1s DB blip in
+  > failRefund/failNotification leaves refund `pending`/order `refund_pending` forever …
+
+  Two immediate retries were not enough to ride out a DB blip, so a refund could get stuck with no action left to
+  the customer. The DLQs now retry 10 times with backoff (`queue.ts`), and the notification DLQ handler only fails a
+  `queued` row, so a redelivery doesn't record a second event.
+- **The provider never saw the idempotency key.** The README claimed "real providers dedupe by idempotency key",
+  but `PaymentProvider.authorise` had no key parameter. The same review caught it; the key is now passed and a test
+  checks it reaches the provider.
 - **The e2e coupon spec could only pass once.** Coupons are single-use, so the suite needs a data reset before each
   run. A quick re-run also showed that the per-IP rate limit is shared through the web proxy. Both are listed as
   known limitations.
@@ -136,7 +147,7 @@ Each task was reviewed by an agent that hadn't written it. Some of the useful ca
   reliable and secure"*. This produced design §9 and §10.
 - **Corrected a misreading:** asked *"so we need to built in ai?"*. The AI assistant confirmed that §4/§8.7 is about
   documenting this process, not adding AI features to the app.
-- **Stale stack versions were not taken on trust.** The design named Node 24 and pnpm 10. The build ledger recorded
+- **Stale stack versions were not taken on trust.** The design named Node 24 and pnpm 10. The local build ledger recorded
   that only Node 22 and pnpm 12 were available and pinned `engines`/`packageManager` to match. It also checked that
   pg-boss 12 needs Node ≥ 22.12.
 
