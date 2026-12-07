@@ -130,6 +130,17 @@ Each task was reviewed by an agent that hadn't written it. Some of the useful ca
 - **The e2e coupon spec could only pass once.** Coupons are single-use, so the suite needs a data reset before each
   run. A quick re-run also showed that the per-IP rate limit is shared through the web proxy. Both are listed as
   known limitations.
+- **A post-build audit found a double-refund path.** A read-only audit of the finished repo traced "Retry refund":
+  > A refund marked `refund_failed` may already have been paid out. "Retry refund" then refunds the money a second
+  > time … Retry refund creates a refund with a new id. The provider can't recognise it as a duplicate …
+
+  A provider call that outlived the 60s job (no timeout), or a DB outage after the provider succeeded, ends in
+  `refund_failed` with the money already returned. The docs had claimed the refund-id idempotency reference covered
+  retries; it only covered job retries. The fix re-opens the *same* refund on retry (same id → the provider dedupes),
+  accepts a provider success that arrives after the DLQ (`refund_failed → refunded`), and bounds provider calls with
+  `PROVIDER_TIMEOUT_MS` (20s, below the job expiry). The same audit led to refusing customer approvals after expiry,
+  a reconciler for stuck refunds/notifications, masking emails in error text, and closing a concurrent
+  same-key/different-body gap on `POST /orders`.
 
 ## What the engineer verified and overrode
 

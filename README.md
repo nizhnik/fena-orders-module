@@ -89,10 +89,11 @@ Sign in at http://localhost:5173: type an email, or click one of the demo custom
 | Email retry → failed → resend | Dev tools → **Email failure rate** 100% → pay a new order. Once it shows "Email failed", set the rate to 0% → **Resend email** | Retries with backoff (5 retries, roughly 3–5 minutes), then "Email failed". The order stays Paid. Resend delivers it |
 | Expiry | Place an order and leave it, or Dev tools → **Expire now** | Cancelled / Expired; stock and coupon released; **Reorder** refills the basket |
 | Customer cancellation | Place an order → **Cancel order** → confirm | Cancelled / Payment cancelled; stock and coupon released at once |
-| Late payment (beyond the brief) | Place an order → Dev tools → **Simulate late approval** | Approval recorded as late, then Cancelled / Refund pending → Refunded (automatic refund) |
+| Late payment (beyond the brief) | Place an order → Dev tools → **Simulate late approval** (stands in for a provider webhook that arrives after expiry) | Approval recorded as late, then Cancelled / Refund pending → Refunded (automatic refund) |
+| Approve too late | Hard to hit by hand (the page hides **Approve** when the countdown ends, and polling picks up the expiry within 2s); it happens with a slow browser clock. Covered by `payments.test.ts` and `OrderDetailPage.test.tsx` | The server refuses the approval before calling the payment provider (`409 INVALID_TRANSITION`); the page shows "This order has changed…" and refetches to Cancelled / Expired. Nothing is charged or refunded |
 | Refund | On a paid order → **Request refund** → confirm | Refund pending → Refunded (order Cancelled); a refund email appears in Mailpit |
-| Refund failure → retry | Dev tools → **Refund failure rate** 100% → **Request refund**. Wait for "Refund failed", set the rate to 0% → **Retry refund** | After 5 retries: Refund failed (the money is still held). Retry creates a new refund that succeeds |
-| £0 order | Alice, coupon `FREEBIE` | Confirmed / Paid straight away with no payment step; the email is still sent |
+| Refund failure → retry | Dev tools → **Refund failure rate** 100% → **Request refund**. Wait for "Refund failed", set the rate to 0% → **Retry refund** | After 5 retries: Refund failed (the money is still held). Retry re-opens the same refund (same provider reference, so a refund the provider already paid can't be paid twice) and it succeeds |
+| £0 order | Alice, coupon `FREEBIE` | Confirmed / Paid straight away with no payment step; the email is still sent. No **Request refund** (nothing was paid) |
 | Orders list | Header → **Orders** (also in the account menu: **Orders**, **Basket**, **Sign out**) | Order and payment status filters, **Load more** pagination; cards on mobile, table on desktop |
 | Two workers | `docker compose logs -f worker` | Jobs are handled by `worker-1` and `worker-2` |
 
@@ -122,7 +123,7 @@ pnpm lint && pnpm typecheck
 pnpm test        # unit + integration; Testcontainers starts its own Postgres (Docker must be running)
 ```
 
-`pnpm test` currently runs 363 tests: contracts 8, core 209, api 29, worker 4, web 113.
+`pnpm test` currently runs 391 tests: contracts 8, core 233, api 30, worker 6, web 114.
 
 - **Domain unit tests:** pricing and rounding edge cases, coupon eligibility, every transition, allowed actions, money helpers.
 - **Integration tests on real Postgres:**
@@ -131,7 +132,9 @@ pnpm test        # unit + integration; Testcontainers starts its own Postgres (D
   - idempotent replays, and transaction rollback that leaves no job behind
   - expiry through both the job and the sweeper
   - email retry → DLQ → resend
-  - refund failure → retry
+  - refund failure → retry (the same refund id reaches the provider), late provider success after the DLQ,
+    provider timeouts
+  - the reconciler re-enqueuing stuck refunds and notifications
   - one customer cannot see another's orders
 - **API tests** use `buildApp().inject`. **Web tests** use Vitest + Testing Library.
 - **Time:** tests never wait in real time. They inject a `Clock` or set `expires_at` in the past and call handlers directly.
@@ -174,8 +177,12 @@ The brief leaves these open. Where we made a choice, it is marked *Assumption*. 
   `409 QUOTE_CHANGED` and the UI asks the customer to review again.
 - **Refund failure:** after retries are exhausted the payment status is `refund_failed` and **Retry refund** is
   offered. Full refunds only.
-- **Late payment auto-refund (beyond the brief).** An approval that arrives after expiry or cancellation is recorded
-  and refunded automatically, not dropped. Authorised open-banking payments generally can't be revoked.
+- **Late payment auto-refund (beyond the brief).** An approval that the provider delivers after expiry or cancellation
+  (a webhook, or one already in flight when the order expired) is recorded and refunded automatically, not dropped.
+  Authorised open-banking payments generally can't be revoked. A customer *starting* a payment after `expires_at` (by
+  DB time) is refused instead, before the provider is called.
+- **£0 orders offer no refund:** nothing was paid, so there's nothing to return, and the order stays confirmed.
+  *Assumption*: a £0 order can't be cancelled after it's confirmed either.
 
 ## Known limitations
 
@@ -194,6 +201,13 @@ The brief leaves these open. Where we made a choice, it is marked *Assumption*. 
 - **One shared rate-limit bucket for all browsers.** The API rate limit is per IP. Behind the compose `web` proxy
   every browser has the same IP, so they share one bucket (100/min, and 10/min on `POST /session`). `trustProxy` is
   not configured.
+- **Rate-limit counters are per API instance (in memory).** With N API instances the effective limit is N× the
+  configured one.
+- **Provider calls are abandoned, not cancelled, on timeout** (`PROVIDER_TIMEOUT_MS`, default 20s). The provider may
+  still complete the call; a refund's late success is accepted, and retries reuse the refund id / payment key so a
+  real provider dedupes them. The simulated providers ignore those references.
+- **pg-boss keeps the raw error of a failed job** in its own `pgboss.job` table. Our columns, events, logs and API
+  responses mask email addresses, but that internal table is not rewritten.
 - **e2e depends on the compose stack:** it resets Alice's `WELCOME10` redemption and tops up the stock of the products it buys with `psql` in its global setup.
 - **The seed never updates existing customers or products.** A changed fixture value (price, stock) only applies
   to a fresh database (`docker compose down -v`).
@@ -203,9 +217,6 @@ The brief leaves these open. Where we made a choice, it is marked *Assumption*. 
 - **One currency per order**, and no FX.
 - **Postgres as the queue** is right at this scale. Very high throughput would move to a dedicated broker.
 - **Not built yet:**
-  - payment and refund provider calls have no timeouts of their own (both providers are simulated). SMTP has 15s
-    connection, greeting and socket timeouts, DB statements time out after 5s, and email and refund jobs expire
-    after 60s
   - there's no CI pipeline (`pnpm audit` would run there)
 
 ## Production readiness
@@ -218,7 +229,8 @@ The production design is in [docs/architecture.md](docs/architecture.md#producti
 2. **Real payment and refund providers:**
    - signed, verified webhooks into `recordPaymentOutcome`
    - a refund for each extra approval
-   - payment and refund provider timeouts
+   - tune `PROVIDER_TIMEOUT_MS` to the provider's SLA, and confirm it honours the refund id / payment key as an
+     idempotency reference
 3. **Infrastructure:**
    - ECS Fargate services for `api` (scale on CPU/requests) and `worker` (scale on queue depth)
    - RDS PostgreSQL Multi-AZ with RDS Proxy, backups and PITR
@@ -230,9 +242,10 @@ The production design is in [docs/architecture.md](docs/architecture.md#producti
 5. **Edge:**
    - TLS, WAF
    - `trustProxy` with the forwarded client IP, so rate limits apply per client
+   - rate-limit counters are per API instance (in-memory); use a shared store or edge/WAF limits in production
 6. **Observability:**
    - OpenTelemetry traces and metrics: queue depth, DLQ size, expiry lag
-   - alerts on DLQ growth, with automated re-drive
+   - alerts on DLQ growth and on reconciler re-enqueues (each one means a job was lost), with automated re-drive
 7. **Delivery:**
    - CI/CD with lint, typecheck, tests, e2e and `pnpm audit`
    - slim runtime images (`pnpm deploy`, compiled JS)

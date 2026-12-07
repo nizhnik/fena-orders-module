@@ -102,7 +102,7 @@ flowchart LR
 |---|---|---|
 | **web** (`apps/web`) | Email gate, catalog, basket (localStorage), checkout, order pages, dev panel. Sends one idempotency key per user intent. Renders the server's `allowedActions`. Polls while async work is pending | Compute prices, or decide which actions are allowed |
 | **api** (`apps/api`) | Zod validation; session → customer; idempotency (`Idempotency-Key` bound to customer + route + body hash); rate limit, helmet, CORS; calls one use case; maps errors to HTTP in one plugin; `/healthz`, `/readyz` | Run background work (`supervise: false`, `schedule: false`) |
-| **worker** (`apps/worker`) | One handler per queue; cron schedules (`order.sweep-expired` every minute, `maintenance.purge-idempotency-keys` daily at 03:00); graceful stop (30s) | Hold state in memory |
+| **worker** (`apps/worker`) | One handler per queue; cron schedules (`order.sweep-expired` every minute, `maintenance.reconcile` every 5 minutes, `maintenance.purge-idempotency-keys` daily at 03:00); graceful stop (30s) | Hold state in memory |
 | **core** (`packages/core`) | Use cases, pure domain (pricing, coupon eligibility, transition rules, allowed actions), repositories (Kysely SQL), `order-transitions.ts`, queue, config, logger | HTTP or framework concerns |
 | **contracts** (`packages/contracts`) | Zod request/response schemas, status enums and error codes, shared by api and web | Depend on any server code |
 | **PostgreSQL** | Source of truth. CHECK constraints on amounts and status pairs; partial unique indexes for coupons and refunds; append-only `order_events` (a trigger rejects UPDATE/DELETE); also hosts pg-boss | |
@@ -118,8 +118,9 @@ flowchart LR
 | `order.sweep-expired` | Cron `* * * * *` | | Expires up to 100 due orders, each in its own transaction |
 | `notification.send` | Enqueued with `→ paid` / refund success, and on resend | policy `short`, singleton per notification id, 5 retries with backoff (5s → max 300s), DLQ | `sendNotification` |
 | `notification.send.dlq` | Retries exhausted | 10 retries with backoff (10s → max 300s) | `failNotification` → `failed` + event (only from `queued`) |
-| `refund.process` | Enqueued with the refund request | 5 retries with backoff, DLQ | `processRefund` |
+| `refund.process` | Enqueued with the refund request and with Retry refund (same refund id) | 5 retries with backoff, DLQ | `processRefund` |
 | `refund.process.dlq` | Retries exhausted | 10 retries with backoff (10s → max 300s) | `failRefund` → refund `failed`, payment `refund_failed` |
+| `maintenance.reconcile` | Cron `*/5 * * * *` | | Reconciler: re-enqueues `refund.process` / `notification.send` for refunds `pending` / notifications `queued` with no activity (`updated_at`) for 10 minutes |
 | `maintenance.purge-idempotency-keys` | Cron `0 3 * * *` | | Deletes keys older than 24h and expired sessions |
 
 ### API (`/api/v1`)
@@ -193,11 +194,11 @@ sequenceDiagram
   A->>DB: load order scoped to customer (else 404)
   alt attempt with this key exists
     A-->>C: 200 current order (replay, provider not called)
-  else payment status cannot take this outcome
-    A-->>C: 409 INVALID_TRANSITION (provider not called)
+  else not pending/awaiting, or expires_at <= DB now()
+    A-->>C: 409 INVALID_TRANSITION (provider not called; details.expired when too late)
   else
     A->>P: authorise(amount, currency, outcome, idempotencyKey)
-    Note right of A: no DB transaction is open during the provider call
+    Note right of A: no DB transaction is open during the provider call;<br/>bounded by PROVIDER_TIMEOUT_MS (20s)
     P-->>A: outcome + providerReference
     Note over A,DB: recordPaymentOutcome: one transaction, order row locked FOR UPDATE
     alt declined
@@ -207,7 +208,7 @@ sequenceDiagram
       A->>DB: transition pay: pending/awaiting → confirmed/paid (guarded UPDATE), event, completed +1
       A->>DB: INSERT payment_attempt, redeem coupon
       A->>DB: INSERT notification 'queued' + event, send notification.send
-    else approved but expired or cancelled
+    else approved, but expiry/cancel won while the provider call was in flight
       A->>DB: expire first if still awaiting, then late path (see expiry)
     end
     A->>DB: COMMIT
@@ -217,6 +218,11 @@ sequenceDiagram
 
 The response returns as soon as the transaction commits. The email is sent later by a worker, so a slow or failing
 mail server can't delay or undo a payment (brief §7.3).
+
+A customer can't *start* a payment on an order that is past `expires_at` by DB `now()`, even if a slow browser
+clock still shows the Approve button: the request is refused before the provider is called, and the page refetches
+the order. The late path below is only for an approval that was already in flight, or one delivered later by the
+provider (a webhook in production; the dev panel's "Simulate late approval" today).
 
 ### Expiry (delayed job, sweeper, race with payment)
 
@@ -236,7 +242,7 @@ sequenceDiagram
     Note over Wk: no-op, so the job is idempotent
   end
   Note over Q,Wk: Safety net: cron order.sweep-expired every minute finds awaiting orders<br/>with expires_at <= now() (partial index), expiring each in its own transaction
-  par Race at the deadline
+  par Race at the deadline (approval already sent to the provider)
     A->>DB: pay: ... WHERE pending/awaiting AND expires_at > now()
   and
     Wk->>DB: expire: ... WHERE pending/awaiting AND expires_at <= now()
@@ -280,9 +286,13 @@ sequenceDiagram
   A->>DB: failed → queued + event notification_resent + send notification.send (one transaction)
   A-->>C: 202 order detail
   Note over Q: singletonKey = notification id, so a resend can't duplicate an in-flight send
+  Note over Q,Wk: Reconciler (maintenance.reconcile, every 5 min): a notification still queued with no<br/>activity for 10 min (job lost, DLQ handler never finished) gets notification.send again
 ```
 
-### Refund (async, failure, retry)
+`last_error` (and a refund's `failure_reason`) is stored, logged and returned with email addresses masked
+(`safeErrorText`): SMTP replies often quote the recipient.
+
+### Refund (async, failure, retry, late success)
 
 ```mermaid
 sequenceDiagram
@@ -294,23 +304,37 @@ sequenceDiagram
   participant R as RefundProvider (simulated)
   participant DB as PostgreSQL
   C->>A: POST /orders/:id/refunds + Idempotency-Key
-  A->>DB: transition request_refund (from paid or refund_failed) → refund_pending, event refund_requested
-  A->>DB: INSERT refund 'pending' (one non-failed refund per order), send refund.process
+  alt payment paid (and total > 0)
+    A->>DB: transition request_refund → refund_pending, event refund_requested
+    A->>DB: INSERT refund 'pending' (one non-failed refund per order), send refund.process
+  else payment refund_failed (Retry refund)
+    A->>DB: transition retry_refund → refund_pending, event refund_requested {refundId, retry}
+    A->>DB: re-open the SAME refund (failed → pending), send refund.process {same refundId}
+  end
   A-->>C: 202 order detail
   Q->>Wk: refund.process {refundId}
   Wk->>DB: short transaction: lock refund, if not pending → skip, attempts + 1
-  Wk->>R: refund(refundId as provider reference, amount)
+  Wk->>R: refund(refundId as provider idempotency reference, amount), bounded by PROVIDER_TIMEOUT_MS
   alt success
     Wk->>DB: refund succeeded, transition refund_succeeded → cancelled/refunded, queue refund_confirmation email
-  else failure
-    Wk->>DB: failure_reason
+  else failure or timeout
+    Wk->>DB: failure_reason (emails masked)
     Wk-->>Q: throw → retry with backoff
     Note over Q: retries exhausted → refund.process.dlq
     Q->>Wk: refund.process.dlq
-    Wk->>DB: refund failed, transition refund_failed → payment refund_failed (money still held)
-    C->>A: Retry refund = POST /orders/:id/refunds again (creates a new refund)
+    Wk->>DB: refund failed, transition refund_failed → payment refund_failed
   end
+  opt provider success arrives after the DLQ gave up (late success)
+    Wk->>DB: refund failed → succeeded, transition refund_succeeded (from refund_failed) → cancelled/refunded, one email
+  end
+  Note over Q,Wk: Reconciler (every 5 min): a refund still pending with no activity for 10 min gets refund.process again
 ```
+
+A retry never creates a second refund: the provider sees the same refund id, so if the first call actually paid out
+(a timeout, or a DB outage after the provider succeeded), it dedupes instead of refunding twice. A provider call is
+cut off after `PROVIDER_TIMEOUT_MS` (default 20s), well below the 60s job expiry, so a hung call fails and retries
+instead of outliving its job. If the original call still succeeds after the DLQ marked the refund failed, `complete()`
+accepts it and the order ends `refunded`.
 
 ## Status model
 
@@ -338,12 +362,14 @@ stateDiagram-v2
   PA --> XE: expire (at or after expiry)
   PA --> XC: cancel (before expiry)
   CP --> CRP: request_refund
-  CRF --> CRP: request_refund (retry)
+  CRF --> CRP: retry_refund (same refund)
+  CRF --> XR: refund_succeeded (late success)
   CRP --> XR: refund_succeeded
   CRP --> CRF: refund_failed
   XE --> XRP: late_payment_refund
   XC --> XRP: late_payment_refund
-  XRF --> XRP: request_refund (retry)
+  XRF --> XRP: retry_refund (same refund)
+  XRF --> XR: refund_succeeded (late success)
   XRP --> XR: refund_succeeded
   XRP --> XRF: refund_failed
   XR --> [*]
@@ -352,7 +378,7 @@ stateDiagram-v2
 | Order · payment | Meaning | `allowedActions` |
 |---|---|---|
 | pending · awaiting | Unpaid, maybe with declined attempts | `approve_payment`, `decline_payment` and `cancel`, all three only while `now < expiresAt` (none once it has passed, even before the expiry job runs) |
-| confirmed · paid | Paid | `request_refund` |
+| confirmed · paid | Paid | `request_refund` (not for a £0 order: nothing was paid) |
 | confirmed · refund_pending | Refund in progress | — |
 | confirmed · refund_failed / cancelled · refund_failed | Refund failed after all retries; the money is still held | `retry_refund` |
 | cancelled · expired / cancelled · cancelled | Expired, or cancelled by the customer | `reorder` |
@@ -368,11 +394,11 @@ except through a transition.
 | Implemented | Simulated | Needed for production |
 |---|---|---|
 | React web app (responsive) | Payment provider: synchronous, outcome chosen in the UI | Identity provider / JWT; drop the email-only session |
-| Fastify API, stateless, scales horizontally | Refund provider with a configurable failure rate | Real payment/refund providers, signed webhooks, payment/refund provider timeouts |
+| Fastify API, stateless, scales horizontally | Refund provider with a configurable failure rate | Real payment/refund providers, signed webhooks, provider-side cancellation of timed-out calls |
 | Worker (2 replicas locally), pg-boss delayed jobs, retries, DLQs, cron | Email failures (mailer decorator, configurable rate) | SES; alerting on DLQ growth plus automated re-drive |
 | PostgreSQL with constraints, transactions, the queue | Auth: email → session token | Managed Postgres (Multi-AZ, backups, PITR), RDS Proxy |
 | Real SMTP delivery to Mailpit | Dev panel (expire now, late approval, failure rates) | Secrets Manager, least-privilege DB roles, encryption at rest |
-| Idempotency keys, rate limiting, helmet, CORS, health checks, graceful shutdown | | WAF, TLS, `trustProxy` behind the load balancer |
+| Idempotency keys, rate limiting (in memory, per instance), helmet, CORS, health checks, graceful shutdown | | WAF, TLS, `trustProxy` behind the load balancer; shared rate-limit store or edge limits |
 | Structured logs with request ids and PII redaction | | OpenTelemetry metrics (queue depth, DLQ size, expiry lag), CI/CD, slim images |
 
 ## Key technical decisions
@@ -401,9 +427,9 @@ except through a transition.
 | No lost work | Jobs are rows in Postgres, enqueued in the same transaction, delivered at least once, and survive restarts. They are not lost if a worker dies mid-job |
 | Idempotent handlers | Each handler re-reads the row and exits if the work is done: expire on a non-awaiting order, send on a `sent` notification, process on a non-pending refund. DLQ handlers are guarded too |
 | Failures stay visible | After retries run out, the notification is `failed` or the payment is `refund_failed`, with an order event, and the customer gets **Resend email** / **Retry refund**. An email failure never changes the order or payment status |
-| Safety nets | The expiry sweeper runs every minute; each order expires in its own transaction, so one bad order can't stall the rest. A daily job purges idempotency keys and expired sessions |
-| Network I/O | Provider and SMTP calls happen outside DB transactions. `statement_timeout` is 5s; SMTP connection, greeting and socket timeouts are 15s; email and refund jobs expire after 60s. Dead-letter handlers retry up to 10 times with backoff, so a short DB outage can't leave a refund `pending` or a notification `queued` |
-| Client retries | Idempotency keys on every mutating order endpoint. A replay returns the stored 2xx response; the same key with a different body returns `422 IDEMPOTENCY_KEY_REUSED`. The web app keeps one key per user intent. After a network error on payment it shows "Checking payment status…" and refetches |
+| Safety nets | The expiry sweeper runs every minute; each order expires in its own transaction, so one bad order can't stall the rest. The reconciler runs every 5 minutes and re-enqueues refunds left `pending` and notifications left `queued` with no activity for 10 minutes (lost job, or a DLQ handler that never finished). A daily job purges idempotency keys and expired sessions |
+| Network I/O | Provider and SMTP calls happen outside DB transactions. Payment and refund provider calls time out after `PROVIDER_TIMEOUT_MS` (20s, below the 60s job expiry). `statement_timeout` is 5s; SMTP connection, greeting and socket timeouts are 15s; email and refund jobs expire after 60s. Dead-letter handlers retry up to 10 times with backoff, so a short DB outage can't leave a refund `pending` or a notification `queued` |
+| Client retries | Idempotency keys on every mutating order endpoint. A replay returns the stored 2xx response; the same key with a different body returns `422 IDEMPOTENCY_KEY_REUSED`, also when both requests arrive together (`POST /orders` stores the request hash on the order). The web app keeps one key per user intent. After a network error on payment it shows "Checking payment status…" and refetches |
 | Shutdown and health | SIGTERM makes `/readyz` return 503, then the API drains via `app.close()`. Workers stop with `boss.stop({ graceful: true, timeout: 30s })`; compose allows 35s |
 | Configuration | Env is validated with Zod at startup; invalid config stops the process |
 | Observability | pino JSON logs; the request id travels in job payloads and handler logs; emails and the `Authorization` header are redacted |
@@ -413,8 +439,12 @@ except through a transition.
 - Concurrent same-key cancel, refund or resend requests can return `409 INVALID_TRANSITION` instead of a replay.
 - Concurrent deliveries of the same payment can call the provider twice. Only one attempt is recorded, and both calls
   pass the customer's idempotency key to `authorise`, so a real provider charges once.
-- If recording a refund success fails after the provider succeeded, the retry calls the provider again. The refund id
-  is passed as the provider's idempotency reference to cover this.
+- If recording a refund success fails after the provider succeeded, the next attempt calls the provider again with the
+  same refund id as its idempotency reference. This also covers **Retry refund** after `refund_failed`: it re-opens the
+  same refund rather than creating a new one, so a refund that was actually paid out (timeout, DB outage) is not paid
+  twice. A real provider must honour that reference; the simulated one ignores it.
+- A timed-out provider call is abandoned, not cancelled: it may still complete at the provider. Its success is then
+  accepted late (`refund_failed → refunded`), and a retry is deduped by the refund id.
 
 ## Security
 
@@ -425,10 +455,10 @@ except through a transition.
 | Money integrity | The client sends product ids, quantities, a coupon code and the total it saw, never prices. The server re-prices everything, and a different total returns `409 QUOTE_CHANGED` |
 | Input validation | Zod on every route (strict objects, integer bounds, UUID params); 64 KiB body limit |
 | Injection | Parameterised SQL through Kysely only; every value in email templates is HTML-escaped |
-| Abuse | `@fastify/rate-limit`: 100/min per IP, and 10/min on `POST /session` to slow email enumeration |
+| Abuse | `@fastify/rate-limit`: 100/min per IP, and 10/min on `POST /session` to slow email enumeration. Counters are in memory per API instance, so N instances allow N× the limit; production needs a shared store or edge/WAF limits |
 | Headers / CORS | `@fastify/helmet`; CORS limited to `WEB_ORIGIN` |
 | Dev endpoints | `/dev/*` routes are registered only when `NODE_ENV=development` **and** `DEV_TOOLS_ENABLED=true`. The web panel renders only if `GET /dev/settings` succeeds |
-| Data protection | Emails and auth headers are redacted in logs; clients see no stack traces or SQL (`500 INTERNAL`); no secrets in the repo (`.env.example` only) |
+| Data protection | Emails and auth headers are redacted in logs; email addresses inside stored/logged/returned error text are masked (`safeErrorText`); clients see no stack traces or SQL (`500 INTERNAL`); no secrets in the repo (`.env.example` only) |
 | Database as a backstop | CHECKs on amounts, `net = subtotal − discount`, `total = net + VAT`, status enums and status pairs. A trigger makes `order_events` append-only |
 
 ## Production readiness
