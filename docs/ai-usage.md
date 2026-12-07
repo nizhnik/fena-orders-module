@@ -150,6 +150,12 @@ Each task was reviewed by an agent that hadn't written it. Some of the useful ca
 - **Stale stack versions were not taken on trust.** The design named Node 24 and pnpm 10. The local build ledger recorded
   that only Node 22 and pnpm 12 were available and pinned `engines`/`packageManager` to match. It also checked that
   pg-boss 12 needs Node ≥ 22.12.
+- **Caught UX problems that the tests missed, by trying the running app.** The developer reported *"basket visually
+  blinks after changing it … it rerenders whole basket content"* and asked whether a basket could go over the stock
+  level. The AI assistant traced the blink to the price summary being replaced by a skeleton on every quantity change.
+  It also found that every line object was re-created on each change. The fix keeps the previous quote on screen,
+  dimmed, memoises the rows and keeps unchanged lines as the same objects. It also caps quantities at the stock level
+  and adds one-click demo-customer sign-in, each with tests.
 
 Everything in the README and `docs/architecture.md` was checked against the code: diagrams against `QUEUES`,
 routes, enums and the transition rules, and test counts against a fresh `pnpm test` run.
