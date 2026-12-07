@@ -95,4 +95,15 @@ describe('schema', () => {
     expect((await coupon('cust_bram', 'SAVE12_5')).discount_bp).toBe(1250);
     expect((await coupon('cust_alice', 'FREEBIE')).discount_bp).toBe(10000);
   });
+
+  it('re-seeding keeps live stock and customer counters (runs on every compose up)', async () => {
+    await seed(db);
+    await db.updateTable('products').set({ in_stock: 3 }).where('id', '=', 'prod_keyboard').execute();
+    await db.updateTable('customers').set({ completed_orders_count: 7 }).where('id', '=', 'cust_alice').execute();
+    await seed(db);
+    const product = await db.selectFrom('products').select('in_stock').where('id', '=', 'prod_keyboard').executeTakeFirstOrThrow();
+    const customer = await db.selectFrom('customers').select('completed_orders_count')
+      .where('id', '=', 'cust_alice').executeTakeFirstOrThrow();
+    expect([product.in_stock, customer.completed_orders_count]).toEqual([3, 7]);
+  });
 });

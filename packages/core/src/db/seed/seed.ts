@@ -34,7 +34,10 @@ export type SeedFixtures = z.infer<typeof SeedFixturesSchema>;
 
 export const defaultFixtures: SeedFixtures = SeedFixturesSchema.parse(rawFixtures);
 
-/** Idempotent: upserts by id (customers, products) and (customer, code) (coupons). */
+/**
+ * Idempotent and non-destructive: customers and products are inserted once (by id) and never overwritten,
+ * so live stock and order counters survive every `compose up`; coupons upsert by (customer, code).
+ */
 export async function seed(db: Db, fixtures: SeedFixtures = defaultFixtures): Promise<void> {
   await db.transaction().execute(async (trx) => {
     for (const c of fixtures.customers) {
@@ -47,7 +50,7 @@ export async function seed(db: Db, fixtures: SeedFixtures = defaultFixtures): Pr
         abandoned_orders_count: c.abandonedOrdersCount,
       };
       await trx.insertInto('customers').values({ id: c.id, ...row })
-        .onConflict((oc) => oc.column('id').doUpdateSet(row)).execute();
+        .onConflict((oc) => oc.column('id').doNothing()).execute();
       for (const k of c.coupons) {
         const coupon = { expired: k.expired, discount_bp: percentToBp(k.discountPercentage), category: k.category };
         await trx.insertInto('customer_coupons')
@@ -66,7 +69,7 @@ export async function seed(db: Db, fixtures: SeedFixtures = defaultFixtures): Pr
         price_eur_minor: p.priceList.eurMinor ?? null,
       };
       await trx.insertInto('products').values({ id: p.id, ...row })
-        .onConflict((oc) => oc.column('id').doUpdateSet(row)).execute();
+        .onConflict((oc) => oc.column('id').doNothing()).execute();
     }
   });
 }

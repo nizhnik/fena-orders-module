@@ -37,6 +37,8 @@ the API and worker read, in case you run them outside Docker.
 | API | http://localhost:3000/api/v1 (e.g. `GET /api/v1/readyz`) |
 | Mailpit (email inbox) | http://localhost:8025 |
 
+All published ports bind to `127.0.0.1`, so the stack isn't reachable from other machines.
+
 Compose starts `postgres`, `mailpit`, a one-shot `migrate` (migrations + seed), `api`, `worker` (**2 replicas**,
 to show jobs being shared between instances) and `web`.
 
@@ -51,8 +53,8 @@ to show jobs being shared between instances) and `web`.
 
 The brief says customers and products "are provided as initial data", but no data file came with it. We wrote our
 own fixtures, `packages/core/src/db/seed/fixtures.json`, in the brief's §6.1/§6.2 shapes. The seed re-runs on every
-`docker compose up`: it resets product stock and customer counters to the fixture values. Orders and coupon
-redemptions are kept.
+`docker compose up` but only inserts missing customers and products, so stock, customer counters, orders and coupon
+redemptions are kept. Run `docker compose down -v` to start again from the fixture values.
 
 | Sign in as | Country / currency | Coupons | Good for |
 |---|---|---|---|
@@ -187,7 +189,8 @@ The brief leaves these open. Where we made a choice, it is marked *Assumption*. 
   every browser has the same IP, so they share one bucket (100/min, and 10/min on `POST /session`). `trustProxy` is
   not configured.
 - **e2e depends on the compose stack:** it resets Alice's `WELCOME10` redemption with `psql` in its global setup.
-- **The seed re-runs on every `up`** and resets stock and customer counters to the fixture values.
+- **The seed never updates existing customers or products.** A changed fixture value (price, stock) only applies
+  to a fresh database (`docker compose down -v`).
 - **Full refunds only.** There's no partial refund and no 14-day statutory cancellation workflow.
 - **No fulfilment or shipping**, and a refund doesn't restock.
 - **Coupons are single-use** by assumption.
