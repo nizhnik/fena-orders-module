@@ -1,6 +1,7 @@
 import type { OrderDetailDto, PaymentOutcome, PaymentStatus } from '@fena/contracts';
 import type { Deps } from '../../../shared/deps.js';
 import { DomainError } from '../../../shared/errors.js';
+import { withTimeout } from '../../../shared/with-timeout.js';
 import { getOrderRow, loadOrderDetail } from '../../orders/orders.repository.js';
 import { hasAttemptWithKey } from '../payment-attempts.repository.js';
 import { recordPaymentOutcome } from './record-payment-outcome.js';
@@ -29,10 +30,10 @@ export async function attemptPayment(
       orderId: order.id, paymentStatus: order.payment_status,
     });
   }
-  const result = await deps.paymentProvider.authorise({
+  const result = await withTimeout(deps.paymentProvider.authorise({
     orderId: order.id, amountMinor: order.total_minor, currency: order.currency, outcome: input.outcome,
     idempotencyKey: input.idempotencyKey,
-  });
+  }), deps.config.providerTimeoutMs, 'Payment provider');
   await recordPaymentOutcome(deps, {
     orderId: order.id, outcome: result.outcome, providerReference: result.providerReference,
     declineReason: result.declineReason, idempotencyKey: input.idempotencyKey, requestId: input.requestId,

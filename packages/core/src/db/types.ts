@@ -176,3 +176,4 @@ export type NewProduct = Insertable<ProductsTable>;
 export type OrderRow = Selectable<OrdersTable>;
 export type OrderLineRow = Selectable<OrderLinesTable>;
 export type OrderUpdate = Updateable<OrdersTable>;
+export type RefundRow = Selectable<RefundsTable>;

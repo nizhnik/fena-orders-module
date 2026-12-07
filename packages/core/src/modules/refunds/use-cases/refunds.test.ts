@@ -108,7 +108,7 @@ describe('processRefund', () => {
 });
 
 describe('failRefund', () => {
-  it('marks failed, sets refund_failed, offers retry; a new request creates a new refund', async () => {
+  it('marks failed, sets refund_failed, offers retry; a retry re-opens the same refund', async () => {
     const { customer, order } = await setup();
     await requestRefund(deps, { customerId: customer.id, orderId: order.id });
     const [refund] = await refundsOf(order.id);
@@ -116,7 +116,7 @@ describe('failRefund', () => {
     expect((await refundsOf(order.id))[0]).toMatchObject({ status: 'failed', failure_reason: 'gave up' });
     const retry = await requestRefund(deps, { customerId: customer.id, orderId: order.id });
     expect(retry.paymentStatus).toBe('refund_pending');
-    expect(await refundsOf(order.id)).toHaveLength(2);
+    expect(await refundsOf(order.id)).toMatchObject([{ id: refund!.id, status: 'pending' }]);
     const events = await testDb.db.selectFrom('order_events').select('type').where('order_id', '=', order.id).orderBy('id').execute();
     expect(events.map((e) => e.type)).toEqual(['refund_requested', 'refund_failed', 'refund_requested']);
   });

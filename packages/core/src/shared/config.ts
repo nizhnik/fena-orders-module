@@ -11,6 +11,8 @@ export interface Config {
   smtp: { host: string; port: number; from: string };
   devToolsEnabled: boolean;
   logLevel: string;
+  /** Upper bound for one payment/refund provider call; must stay below the job expiry (60s). */
+  providerTimeoutMs: number;
 }
 
 const DEFAULT_VAT_RATES_BP: Record<DeliveryCountry, number> = { GB: 2000, IE: 2300 };
@@ -39,6 +41,7 @@ const EnvSchema = z.object({
   MAIL_FROM: z.string().min(1).default('orders@fena-shop.local'),
   DEV_TOOLS_ENABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   LOG_LEVEL: z.string().min(1).default('info'),
+  PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(1).max(55_000).default(20_000),
 });
 
 export function loadConfig(env: NodeJS.ProcessEnv): Config {
@@ -59,5 +62,6 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     smtp: { host: e.SMTP_HOST, port: e.SMTP_PORT, from: e.MAIL_FROM },
     devToolsEnabled: e.DEV_TOOLS_ENABLED,
     logLevel: e.LOG_LEVEL,
+    providerTimeoutMs: e.PROVIDER_TIMEOUT_MS,
   };
 }

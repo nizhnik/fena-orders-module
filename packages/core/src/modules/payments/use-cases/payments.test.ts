@@ -191,6 +191,20 @@ describe('attemptPayment', () => {
   });
 });
 
+describe('payment provider timeout', () => {
+  it('a hung provider call is rejected after providerTimeoutMs and records nothing', async () => {
+    const { customer, order } = await placeOrder(deps);
+    const hung: Deps = {
+      ...deps, config: { ...deps.config, providerTimeoutMs: 50 },
+      paymentProvider: { authorise: () => new Promise(() => undefined) },
+    };
+    await expect(attemptPayment(hung, { customerId: customer.id, orderId: order.id, outcome: 'approved', idempotencyKey: 'k' }))
+      .rejects.toThrow('Payment provider timed out after 50ms');
+    expect(await attemptsOf(order.id)).toHaveLength(0);
+    expect((await orderRow(testDb.db, order.id)).payment_status).toBe('awaiting');
+  });
+});
+
 describe('recordPaymentOutcome idempotency', () => {
   const outcome = (orderId: string, key: string) => ({
     orderId, outcome: 'approved' as const, providerReference: 'p1', declineReason: null, idempotencyKey: key,

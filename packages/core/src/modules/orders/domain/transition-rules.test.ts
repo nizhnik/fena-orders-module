@@ -40,8 +40,19 @@ describe('transition rules', () => {
   });
 
   it('request_refund leaves order status unchanged', () => {
-    expect(nextPair({ orderStatus: 'confirmed', paymentStatus: 'refund_failed' }, 'request_refund'))
+    expect(nextPair({ orderStatus: 'confirmed', paymentStatus: 'paid' }, 'request_refund'))
       .toEqual({ orderStatus: 'confirmed', paymentStatus: 'refund_pending' });
+  });
+
+  it('a failed refund is retried with retry_refund, not request_refund', () => {
+    expect(nextPair({ orderStatus: 'confirmed', paymentStatus: 'refund_failed' }, 'request_refund')).toBeNull();
+    expect(nextPair({ orderStatus: 'confirmed', paymentStatus: 'refund_failed' }, 'retry_refund'))
+      .toEqual({ orderStatus: 'confirmed', paymentStatus: 'refund_pending' });
+  });
+
+  it('a late refund success moves refund_failed to refunded', () => {
+    expect(nextPair({ orderStatus: 'confirmed', paymentStatus: 'refund_failed' }, 'refund_succeeded'))
+      .toEqual({ orderStatus: 'cancelled', paymentStatus: 'refunded' });
   });
 });
 
@@ -53,12 +64,14 @@ const EXPECTED: Row[] = [
   ['expire', 'pending', 'awaiting', 'cancelled', 'expired'],
   ['cancel', 'pending', 'awaiting', 'cancelled', 'cancelled'],
   ['request_refund', 'confirmed', 'paid', 'confirmed', 'refund_pending'],
-  ['request_refund', 'confirmed', 'refund_failed', 'confirmed', 'refund_pending'],
-  ['request_refund', 'cancelled', 'refund_failed', 'cancelled', 'refund_pending'],
+  ['retry_refund', 'confirmed', 'refund_failed', 'confirmed', 'refund_pending'],
+  ['retry_refund', 'cancelled', 'refund_failed', 'cancelled', 'refund_pending'],
   ['late_payment_refund', 'cancelled', 'expired', 'cancelled', 'refund_pending'],
   ['late_payment_refund', 'cancelled', 'cancelled', 'cancelled', 'refund_pending'],
   ['refund_succeeded', 'confirmed', 'refund_pending', 'cancelled', 'refunded'],
   ['refund_succeeded', 'cancelled', 'refund_pending', 'cancelled', 'refunded'],
+  ['refund_succeeded', 'confirmed', 'refund_failed', 'cancelled', 'refunded'],
+  ['refund_succeeded', 'cancelled', 'refund_failed', 'cancelled', 'refunded'],
   ['refund_failed', 'confirmed', 'refund_pending', 'confirmed', 'refund_failed'],
   ['refund_failed', 'cancelled', 'refund_pending', 'cancelled', 'refund_failed'],
 ];

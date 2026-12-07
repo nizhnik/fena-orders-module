@@ -16,6 +16,7 @@ export const testConfig = (url: string): Config => ({
   smtp: { host: 'localhost', port: 1025, from: 'orders@fena-shop.local' },
   devToolsEnabled: false,
   logLevel: 'silent',
+  providerTimeoutMs: 20_000,
 });
 
 /**

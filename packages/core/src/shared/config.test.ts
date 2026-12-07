@@ -10,11 +10,13 @@ describe('loadConfig', () => {
     expect(c.vatRatesBp).toEqual({ GB: 2000, IE: 2300 });
     expect(c.port).toBe(3000);
     expect(c.devToolsEnabled).toBe(false);
+    expect(c.providerTimeoutMs).toBe(20_000);
     expect(c.smtp).toEqual({ host: 'localhost', port: 1025, from: 'orders@fena-shop.local' });
   });
   it('throws listing invalid keys', () => {
     expect(() => loadConfig({})).toThrow(/DATABASE_URL/);
     expect(() => loadConfig({ DATABASE_URL: 'x', PORT: 'abc' })).toThrow(/PORT/);
+    expect(() => loadConfig({ DATABASE_URL: 'x', PROVIDER_TIMEOUT_MS: '60000' })).toThrow(/PROVIDER_TIMEOUT_MS/);
   });
   it('reads VAT_RATES override', () => {
     const c = loadConfig({ DATABASE_URL: 'x', VAT_RATES: '{"GB":1000,"IE":2000}' });
