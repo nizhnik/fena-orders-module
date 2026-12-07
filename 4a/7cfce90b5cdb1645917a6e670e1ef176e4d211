@@ -1,0 +1,27 @@
+docs/architecture.md
+  s_3a53923afca62e::t_a3f2b83526c94c 120,122
+  s_3a53923afca62e::t_25203ef736eb43 354,382,399,424
+  s_3a53923afca62e::t_bd0988387d831c 402
+docs/ai-usage.md
+  s_3a53923afca62e::t_a3f2b83526c94c 119-120
+  s_3a53923afca62e::t_25203ef736eb43 16,102,121-129,150
+README.md
+  s_3a53923afca62e::t_25203ef736eb43 11
+  s_3a53923afca62e::t_71d4a594c48c3a 121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4a7cfce90b5cdb1645917a6e670e1ef176e4d211",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
