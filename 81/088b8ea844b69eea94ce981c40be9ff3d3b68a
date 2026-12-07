@@ -1,0 +1,31 @@
+packages/core/src/modules/orders/orders.repository.ts
+  s_3a53923afca62e::t_38e850f3e87f6b 17-30
+apps/web/src/features/orders/useOrderIntent.ts
+  s_3a53923afca62e::t_bc791f1290a52b 11-12,18,36
+packages/core/src/modules/payments/use-cases/attempt-payment.ts
+  s_3a53923afca62e::t_38e850f3e87f6b 1-2,6,11-13,15-21,28,33
+apps/web/src/features/orders/OrderDetailPage.test.tsx
+  s_3a53923afca62e::t_3e5a11fd11a0cb 93-109
+packages/core/src/modules/payments/use-cases/payments.test.ts
+  s_3a53923afca62e::t_38e850f3e87f6b 90
+  s_3a53923afca62e::t_d28d12d754b9e0 221,223,227-229,255,266,272-276,278
+  s_3a53923afca62e::t_52f56bb279f9eb 74,77-86,92-100,134,141,143-144
+packages/core/src/modules/payments/use-cases/late-payment.test.ts
+  s_3a53923afca62e::t_d30598b29544c5 1-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "81088b8ea844b69eea94ce981c40be9ff3d3b68a",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
