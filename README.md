@@ -79,7 +79,7 @@ Sign in at http://localhost:5173: type an email, or click one of the demo custom
 |---|---|---|
 | Catalog and pricing | Sign in as Alice | Prices in GBP; badges for "Backorder", "Out of stock" and "Not available" |
 | Basket and stock | Add the 27-inch 4K Monitor (stock 1), open **Basket**, change quantities | **+** stops at the stock level with "Only 1 left"; the product's **Add** button becomes "All stock in basket". Prices update in place (dimmed while re-pricing). Placing the order still re-checks stock on the server |
-| Action feedback | Click **Add** on a product; then cancel or pay an order | **Add** briefly turns into "Added", and an "Added to basket" toast with **View basket** appears (rapid adds replace it rather than stack). Order actions, placing an order and Reorder each confirm with a toast |
+| Action feedback | Click **Add** on a product; then cancel or pay an order | **Add** briefly turns into "Added", and an "Added to basket" toast with **View basket** appears in the bottom-right corner (rapid adds replace it rather than stack). Order actions, placing an order and Reorder each confirm with a toast |
 | Coupon and VAT | Add Oak Dining Chair + Mechanical Keyboard → **Basket** → **Checkout** → **Have a coupon?** → `furniture20` | Only the chair is discounted. VAT 20% is charged on the discounted net. `OLD5` shows an "expired" error |
 | Place order | **Place order** | Order page: Pending / Awaiting payment, "Time left to pay" countdown, **Approve** / **Decline** |
 | Declined, then paid | **Decline**, then **Approve** | The decline appears in the timeline and the payment stays retryable. Then Confirmed / Paid |
