@@ -13,6 +13,8 @@
  *   - `notification.send` -> key = notificationId (a resend must not duplicate an in-flight send;
  *                            once the job leaves `created` a new one is accepted)
  * `refund.process`, the DLQs and cron queues stay `standard` (singletonKey is ignored there).
+ * DLQ handlers write the final `failed` status, so they retry (with backoff) through a short DB outage;
+ * pg-boss defaults (2 retries, no delay) could leave a refund `pending` forever.
  */
 import { PgBoss, fromKysely } from 'pg-boss';
 import type { Trx } from '../db/database.js';
@@ -49,10 +51,12 @@ const RETRIED_WITH_DLQ = {
   expireInSeconds: 60,
 };
 
+const DLQ_RETRY = { retryLimit: 10, retryDelay: 10, retryBackoff: true, retryDelayMax: 300 };
+
 /** Dead-letter queues are created first: a queue's deadLetter must already exist. */
 const QUEUE_OPTIONS: ReadonlyArray<readonly [QueueName, Parameters<PgBoss['createQueue']>[1]]> = [
-  [QUEUES.notificationSendDlq, {}],
-  [QUEUES.refundProcessDlq, {}],
+  [QUEUES.notificationSendDlq, DLQ_RETRY],
+  [QUEUES.refundProcessDlq, DLQ_RETRY],
   [QUEUES.notificationSend, { ...RETRIED_WITH_DLQ, policy: 'short', deadLetter: QUEUES.notificationSendDlq }],
   [QUEUES.refundProcess, { ...RETRIED_WITH_DLQ, deadLetter: QUEUES.refundProcessDlq }],
   [QUEUES.orderExpire, { policy: 'short', retryLimit: 5, retryBackoff: true }],

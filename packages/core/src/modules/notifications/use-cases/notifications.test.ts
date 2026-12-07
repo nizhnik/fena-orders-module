@@ -121,6 +121,21 @@ describe('failNotification and resendNotification', () => {
     expect(await jobCount('notification.send')).toBe(1);
   });
 
+  it('DLQ redelivery is a no-op: one notification_failed event, first error kept', async () => {
+    const { order, notification } = await setup();
+    await failNotification(deps, { notificationId: notification.id, error: 'gave up' });
+    await failNotification(deps, { notificationId: notification.id, error: 'again' });
+    expect(await row(notification.id)).toMatchObject({ status: 'failed', last_error: 'gave up' });
+    expect((await eventTypes(order.id)).filter((t) => t === 'notification_failed')).toHaveLength(1);
+  });
+
+  it('DLQ handler never flips a sent notification', async () => {
+    const { order, notification } = await setup();
+    await sendNotification(deps, { notificationId: notification.id });
+    await failNotification(deps, { notificationId: notification.id, error: 'late' });
+    expect((await row(notification.id)).status).toBe('sent');
+    expect(await eventTypes(order.id)).not.toContain('notification_failed');
+  });
   it('rejects resend unless failed, and scopes to customer and order', async () => {
     const { customer, order, notification } = await setup();
     await sendNotification(deps, { notificationId: notification.id });

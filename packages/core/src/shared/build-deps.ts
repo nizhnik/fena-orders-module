@@ -13,10 +13,11 @@ import { createQueue } from './queue.js';
 
 /** Production wiring shared by the API and the worker: real DB, SMTP and simulated providers. */
 export function buildDeps(config: Config, boss: PgBoss): Deps {
-  const db = createDb(config.databaseUrl);
+  const logger = createLogger(config);
+  const db = createDb(config.databaseUrl, (error) => logger.error({ err: error }, 'postgres idle client error'));
   const devRate = (key: keyof DevSettings) => async () => (await getDevSettings(db))[key];
   return {
-    db, clock: systemClock, queue: createQueue(boss), logger: createLogger(config), config,
+    db, clock: systemClock, queue: createQueue(boss), logger, config,
     mailer: withFailureInjection(createSmtpMailer(config), devRate('emailFailureRate')),
     paymentProvider: createSimulatedPaymentProvider(),
     refundProvider: createSimulatedRefundProvider(devRate('refundFailureRate')),

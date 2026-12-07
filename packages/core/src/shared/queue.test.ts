@@ -119,3 +119,14 @@ describe('ensureQueues', () => {
     expect((await deps.boss.getQueue('refund.process'))?.retryLimit).toBe(5);
   });
 });
+
+describe('dead-letter queues', () => {
+  it.each(['notification.send.dlq', 'refund.process.dlq'] as const)(
+    '%s retries with backoff so a short DB outage cannot strand a refund or notification',
+    async (name) => {
+      expect(await deps.boss.getQueue(name)).toMatchObject({
+        retryLimit: 10, retryDelay: 10, retryBackoff: true, retryDelayMax: 300,
+      });
+    },
+  );
+});

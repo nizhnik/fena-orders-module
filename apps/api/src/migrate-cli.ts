@@ -10,7 +10,7 @@ export async function migrateAndSeed(db: Db): Promise<void> {
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
   const logger = createLogger(config);
-  const db = createDb(config.databaseUrl);
+  const db = createDb(config.databaseUrl, (error) => logger.error({ err: error }, 'postgres idle client error'));
   try {
     await migrateAndSeed(db);
     logger.info('database migrated and seeded');
