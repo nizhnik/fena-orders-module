@@ -74,6 +74,20 @@ describe('requestRefund', () => {
       .rejects.toMatchObject({ code: 'ORDER_NOT_FOUND' });
     expect(await refundsOf(order.id)).toHaveLength(0);
   });
+
+  it('rejects a £0 order: nothing was paid, so there is nothing to refund', async () => {
+    const customer = await createCustomer(testDb.db);
+    const product = await createProduct(testDb.db);
+    const order = await createOrderFixture(testDb.db, {
+      customerId: customer.id, orderStatus: 'confirmed', paymentStatus: 'paid',
+      lines: [{ productId: product.id, quantity: 1, unitPriceMinor: 0 }],
+    });
+    expect(order.total_minor).toBe(0);
+    await expect(requestRefund(deps, { customerId: customer.id, orderId: order.id }))
+      .rejects.toMatchObject({ code: 'INVALID_TRANSITION' });
+    expect(await refundsOf(order.id)).toHaveLength(0);
+    expect(await orderOf(order.id)).toMatchObject({ payment_status: 'paid' });
+  });
 });
 
 describe('processRefund', () => {

@@ -59,7 +59,7 @@ export function toOrderDetailDto(rows: OrderDetailRows, now: Date): OrderDetailD
     events: rows.events.map(toEvent),
     allowedActions: allowedActions({
       orderStatus: o.order_status, paymentStatus: o.payment_status, expiresAt: o.expires_at, now,
-      notifications: rows.notifications,
+      totalMinor: o.total_minor, notifications: rows.notifications,
     }),
   };
 }

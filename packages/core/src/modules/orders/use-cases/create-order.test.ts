@@ -199,7 +199,7 @@ describe('createOrder', () => {
       customer: alice, idempotencyKey: 'k', requestId: 'req-free',
       request: { email: 'alice@example.com', lines: [{ productId: chair.id, quantity: 1 }], couponCode: 'freebie', expectedTotalMinor: 0 },
     });
-    expect(order).toMatchObject({ orderStatus: 'confirmed', paymentStatus: 'paid', totalMinor: 0 });
+    expect(order).toMatchObject({ orderStatus: 'confirmed', paymentStatus: 'paid', totalMinor: 0, allowedActions: [] });
     expect(order.paidAt).not.toBeNull();
     expect(order.events.map((e) => e.type)).toEqual(['order_created', 'payment_approved', 'notification_queued']);
     expect(order.notifications).toMatchObject([{ type: 'order_confirmation', status: 'queued' }]);

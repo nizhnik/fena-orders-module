@@ -14,6 +14,11 @@ const invalid = (orderId: string) =>
 
 /** First refund of a paid order: a new refund row. */
 async function requestInTx(trx: Trx, deps: Deps, order: OrderRow, requestId?: string): Promise<void> {
+  if (order.total_minor === 0) {
+    throw new DomainError('INVALID_TRANSITION', 'A £0 order took no payment, so there is nothing to refund', {
+      orderId: order.id,
+    });
+  }
   const moved = await applyTransition(trx, {
     orderId: order.id,
     transition: 'request_refund',

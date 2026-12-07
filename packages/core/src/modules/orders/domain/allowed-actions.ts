@@ -5,6 +5,7 @@ export function allowedActions(input: {
   paymentStatus: PaymentStatus;
   expiresAt: Date;
   now: Date;
+  totalMinor: number;
   notifications: { status: NotificationStatus }[];
 }): OrderAction[] {
   const actions: OrderAction[] = [];
@@ -14,7 +15,8 @@ export function allowedActions(input: {
       actions.push('approve_payment', 'decline_payment', 'cancel');
     }
   } else if (paymentStatus === 'paid') {
-    actions.push('request_refund');
+    // A £0 order (100% coupon) took no money, so there is nothing to refund.
+    if (input.totalMinor > 0) actions.push('request_refund');
   } else if (paymentStatus === 'refund_failed') {
     actions.push('retry_refund');
   } else if (paymentStatus === 'expired' || paymentStatus === 'cancelled') {
