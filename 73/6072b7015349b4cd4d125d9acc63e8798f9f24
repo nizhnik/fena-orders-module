@@ -1,0 +1,29 @@
+packages/core/src/modules/refunds/use-cases/request-refund.ts
+  s_3a53923afca62e::t_504fa86f833a36 17-21
+packages/core/src/modules/orders/domain/allowed-actions.test.ts
+  s_3a53923afca62e::t_8aa5d355295d42 7,9,21-22
+packages/core/src/modules/orders/order-mapper.ts
+  s_3a53923afca62e::t_504fa86f833a36 62
+packages/core/src/modules/refunds/use-cases/refunds.test.ts
+  s_3a53923afca62e::t_8aa5d355295d42 77-90
+packages/core/src/modules/orders/domain/allowed-actions.ts
+  s_3a53923afca62e::t_504fa86f833a36 8,18-19
+packages/core/src/modules/orders/use-cases/create-order.test.ts
+  s_3a53923afca62e::t_c472faef2e88c3 202
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "736072b7015349b4cd4d125d9acc63e8798f9f24",
+  "prompts": {},
+  "sessions": {
+    "s_3a53923afca62e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4aa47487-da19-47a9-9b9d-bfea5d70d95b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Artem Nyzhnyk <engelvamp@gmail.com>"
+    }
+  }
+}
