@@ -196,7 +196,7 @@ sequenceDiagram
   else payment status cannot take this outcome
     A-->>C: 409 INVALID_TRANSITION (provider not called)
   else
-    A->>P: authorise(amount, currency, outcome)
+    A->>P: authorise(amount, currency, outcome, idempotencyKey)
     Note right of A: no DB transaction is open during the provider call
     P-->>A: outcome + providerReference
     Note over A,DB: recordPaymentOutcome: one transaction, order row locked FOR UPDATE
@@ -368,7 +368,7 @@ except through a transition.
 | Implemented | Simulated | Needed for production |
 |---|---|---|
 | React web app (responsive) | Payment provider: synchronous, outcome chosen in the UI | Identity provider / JWT; drop the email-only session |
-| Fastify API, stateless, scales horizontally | Refund provider with a configurable failure rate | Real payment/refund providers, signed webhooks, provider timeouts |
+| Fastify API, stateless, scales horizontally | Refund provider with a configurable failure rate | Real payment/refund providers, signed webhooks, payment/refund provider timeouts |
 | Worker (2 replicas locally), pg-boss delayed jobs, retries, DLQs, cron | Email failures (mailer decorator, configurable rate) | SES; alerting on DLQ growth plus automated re-drive |
 | PostgreSQL with constraints, transactions, the queue | Auth: email → session token | Managed Postgres (Multi-AZ, backups, PITR), RDS Proxy |
 | Real SMTP delivery to Mailpit | Dev panel (expire now, late approval, failure rates) | Secrets Manager, least-privilege DB roles, encryption at rest |
@@ -402,7 +402,7 @@ except through a transition.
 | Idempotent handlers | Each handler re-reads state and exits if the work is done: expire on a non-awaiting order, send on a `sent` notification, process on a non-pending refund. DLQ handlers are guarded too |
 | Failures stay visible | After retries run out, the notification is `failed` or the payment is `refund_failed`, with an order event, and the customer gets **Resend email** / **Retry refund**. An email failure never changes the order or payment status |
 | Safety nets | The expiry sweeper runs every minute; each order expires in its own transaction, so one bad order can't stall the rest. A daily job purges idempotency keys and expired sessions |
-| Network I/O | Provider and SMTP calls happen outside DB transactions. `statement_timeout` is 5s; email and refund jobs expire after 60s |
+| Network I/O | Provider and SMTP calls happen outside DB transactions. `statement_timeout` is 5s; SMTP connection, greeting and socket timeouts are 15s; email and refund jobs expire after 60s. Dead-letter handlers retry up to 10 times with backoff, so a short DB outage can't leave a refund `pending` or a notification `queued` |
 | Client retries | Idempotency keys on every mutating order endpoint. A replay returns the stored 2xx response; the same key with a different body returns `422 IDEMPOTENCY_KEY_REUSED`. The web app keeps one key per user intent. After a network error on payment it shows "Checking payment status…" and refetches |
 | Shutdown and health | SIGTERM makes `/readyz` return 503, then the API drains via `app.close()`. Workers stop with `boss.stop({ graceful: true, timeout: 30s })`; compose allows 35s |
 | Configuration | Env is validated with Zod at startup; invalid config stops the process |
@@ -411,7 +411,8 @@ except through a transition.
 **Known edges.** These are accepted for now and listed in the README with the reasons:
 - Two concurrent approvals of one order with *different* keys can drop the second.
 - Concurrent same-key cancel, refund or resend requests can return `409 INVALID_TRANSITION` instead of a replay.
-- Concurrent deliveries of the same payment can call the provider twice. Only one attempt is recorded.
+- Concurrent deliveries of the same payment can call the provider twice. Only one attempt is recorded, and both calls
+  pass the customer's idempotency key to `authorise`, so a real provider charges once.
 - If recording a refund success fails after the provider succeeded, the retry calls the provider again. The refund id
   is passed as the provider's idempotency reference to cover this.
 

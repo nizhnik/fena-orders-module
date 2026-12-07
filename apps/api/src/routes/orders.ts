@@ -45,7 +45,7 @@ const orderLifecycle: OrderRoutes = async (app, { deps }) => {
     schema: { params: OrderParams, body: PaymentAttemptRequest, response: { 200: OrderDetailDto } }, config: command,
   }, async (request) => attemptPayment(deps, {
     customerId: currentCustomer(request).id, orderId: request.params.id,
-    outcome: request.body.outcome, idempotencyKey: idempotencyKeyOf(request),
+    outcome: request.body.outcome, idempotencyKey: idempotencyKeyOf(request), requestId: request.id,
   }));
 
   app.post('/orders/:id/cancel', {
@@ -68,6 +68,7 @@ const orderAftercare: OrderRoutes = async (app, { deps }) => {
   }, async (request, reply) => {
     const order = await resendNotification(deps, {
       customerId: currentCustomer(request).id, orderId: request.params.id, notificationId: request.params.nid,
+      requestId: request.id,
     });
     return reply.code(202).send(order);
   });

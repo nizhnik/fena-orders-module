@@ -114,11 +114,14 @@ describe('failNotification and resendNotification', () => {
     await sql`DELETE FROM pgboss.job WHERE name = 'notification.send'`.execute(testDb.db);
 
     const detail = await resendNotification(deps, {
-      customerId: customer.id, orderId: order.id, notificationId: notification.id,
+      customerId: customer.id, orderId: order.id, notificationId: notification.id, requestId: 'req-resend',
     });
     expect(detail.notifications[0]?.status).toBe('queued');
     expect(await eventTypes(order.id)).toContain('notification_resent');
     expect(await jobCount('notification.send')).toBe(1);
+    const { rows } = await sql<{ request_id: string }>`
+      SELECT data->>'requestId' AS request_id FROM pgboss.job WHERE name = 'notification.send'`.execute(testDb.db);
+    expect(rows[0]?.request_id).toBe('req-resend');
   });
 
   it('DLQ redelivery is a no-op: one notification_failed event, first error kept', async () => {

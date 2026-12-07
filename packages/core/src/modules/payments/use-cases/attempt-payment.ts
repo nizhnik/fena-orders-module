@@ -17,7 +17,7 @@ const ACCEPTS: Record<PaymentOutcome, PaymentStatus[]> = {
 /** Customer-initiated simulated payment: provider call outside any transaction, then one recording path. */
 export async function attemptPayment(
   deps: Deps,
-  input: { customerId: string; orderId: string; outcome: PaymentOutcome; idempotencyKey: string },
+  input: { customerId: string; orderId: string; outcome: PaymentOutcome; idempotencyKey: string; requestId?: string },
 ): Promise<OrderDetailDto> {
   const order = await getOrderRow(deps.db, input.orderId, input.customerId);
   if (!order) throw new DomainError('ORDER_NOT_FOUND', 'Order not found', { orderId: input.orderId });
@@ -31,10 +31,11 @@ export async function attemptPayment(
   }
   const result = await deps.paymentProvider.authorise({
     orderId: order.id, amountMinor: order.total_minor, currency: order.currency, outcome: input.outcome,
+    idempotencyKey: input.idempotencyKey,
   });
   await recordPaymentOutcome(deps, {
     orderId: order.id, outcome: result.outcome, providerReference: result.providerReference,
-    declineReason: result.declineReason, idempotencyKey: input.idempotencyKey,
+    declineReason: result.declineReason, idempotencyKey: input.idempotencyKey, requestId: input.requestId,
   });
   return detail();
 }

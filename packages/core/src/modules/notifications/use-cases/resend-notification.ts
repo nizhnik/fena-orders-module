@@ -9,7 +9,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export async function resendNotification(
   deps: Deps,
-  input: { customerId: string; orderId: string; notificationId: string },
+  input: { customerId: string; orderId: string; notificationId: string; requestId?: string },
 ): Promise<OrderDetailDto> {
   await withTransaction(deps.db, async (trx) => {
     const order = await getOrderRow(trx, input.orderId, input.customerId);
@@ -22,7 +22,7 @@ export async function resendNotification(
       .returning(['id', 'type']).executeTakeFirst();
     if (!n) throw new DomainError('INVALID_TRANSITION', 'Only a failed notification can be resent', { notificationId: input.notificationId });
     await recordOrderEvent(trx, order.id, 'notification_resent', { notificationId: n.id, type: n.type });
-    await deps.queue.send(trx, 'notification.send', { notificationId: n.id });
+    await deps.queue.send(trx, 'notification.send', { notificationId: n.id, requestId: input.requestId });
   });
   return loadOrderDetail(deps.db, { orderId: input.orderId, customerId: input.customerId, now: deps.clock.now() });
 }

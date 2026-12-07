@@ -13,8 +13,10 @@ export interface Mailer {
 }
 
 export interface PaymentProvider {
+  /** `idempotencyKey` is the customer's payment-attempt key: a real provider dedupes a retried charge on it. */
   authorise(input: {
     orderId: string;
+    idempotencyKey: string;
     amountMinor: number;
     currency: Currency;
     outcome: PaymentOutcome;

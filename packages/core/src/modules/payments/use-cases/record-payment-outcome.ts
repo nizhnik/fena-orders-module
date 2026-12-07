@@ -19,6 +19,7 @@ export interface PaymentOutcomeInput {
   providerReference: string;
   declineReason: string | null;
   idempotencyKey: string;
+  requestId?: string;
 }
 
 type LockedOrder = OrderRow & { past_expiry: boolean };
@@ -59,7 +60,7 @@ async function recordLateApproval(trx: Trx, deps: Deps, order: OrderRow, input: 
     event: { type: 'refund_requested', data: { automatic: true, amountMinor } },
   });
   if (!moved) throw invalid(order);
-  await createRefundInTx(trx, deps.queue, { orderId: order.id, amountMinor });
+  await createRefundInTx(trx, deps.queue, { orderId: order.id, amountMinor, requestId: input.requestId });
 }
 
 async function recordApproval(trx: Trx, deps: Deps, order: LockedOrder, input: PaymentOutcomeInput): Promise<void> {
@@ -70,7 +71,9 @@ async function recordApproval(trx: Trx, deps: Deps, order: LockedOrder, input: P
   if (paid) {
     await insertAttempt(trx, order, input);
     await redeemCoupon(trx, order.id);
-    await enqueueNotification(trx, deps.queue, { orderId: order.id, type: 'order_confirmation' });
+    await enqueueNotification(trx, deps.queue, {
+      orderId: order.id, type: 'order_confirmation', requestId: input.requestId,
+    });
     return;
   }
   // Stale tab: still awaiting but past expires_at (expiry job not run yet) → expire first, then late path.

@@ -181,7 +181,8 @@ The brief leaves these open. Where we made a choice, it is marked *Assumption*. 
 - **Concurrent requests with the same idempotency key** for cancel, refund or resend can return
   `409 INVALID_TRANSITION` instead of a replay. The resulting statuses are still correct.
 - **Concurrent deliveries of the same payment** (same key) can call the payment provider twice before one is
-  recorded. Only one attempt is stored, and real providers dedupe by idempotency key.
+  recorded. Only one attempt is stored. Both calls carry the same idempotency key (`PaymentProvider.authorise`
+  receives it), so a real provider charges once; the simulated provider ignores the key.
 - **One shared rate-limit bucket for all browsers.** The API rate limit is per IP. Behind the compose `web` proxy
   every browser has the same IP, so they share one bucket (100/min, and 10/min on `POST /session`). `trustProxy` is
   not configured.
@@ -193,7 +194,9 @@ The brief leaves these open. Where we made a choice, it is marked *Assumption*. 
 - **One currency per order**, and no FX.
 - **Postgres as the queue** is right at this scale. Very high throughput would move to a dedicated broker.
 - **Not built yet:**
-  - provider calls have no explicit timeouts (DB statements time out after 5s; email and refund jobs expire after 60s)
+  - payment and refund provider calls have no timeouts of their own (both providers are simulated). SMTP has 15s
+    connection, greeting and socket timeouts, DB statements time out after 5s, and email and refund jobs expire
+    after 60s
   - there's no CI pipeline (`pnpm audit` would run there)
 
 ## Production readiness
@@ -206,7 +209,7 @@ The production design is in [docs/architecture.md](docs/architecture.md#producti
 2. **Real payment and refund providers:**
    - signed, verified webhooks into `recordPaymentOutcome`
    - a refund for each extra approval
-   - provider timeouts
+   - payment and refund provider timeouts
 3. **Infrastructure:**
    - ECS Fargate services for `api` (scale on CPU/requests) and `worker` (scale on queue depth)
    - RDS PostgreSQL Multi-AZ with RDS Proxy, backups and PITR

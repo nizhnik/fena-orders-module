@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   ALICE_EMAIL, BOB_EMAIL, bearer, resetState, seedShop, startApi, tokenFor, type TestApi,
@@ -91,6 +92,19 @@ describe('orders API', () => {
     expect((await get('/orders', bob)).json().items).toEqual([]);
   });
 
+  it("Bob's token on Alice's payment, refund and resend → 404 ORDER_NOT_FOUND, nothing recorded", async () => {
+    const id = (await post('/orders', alice, orderBody(), 'k')).json().id as string;
+    const pay = await post(`/orders/${id}/payment-attempts`, bob, { outcome: 'approved' }, 'k');
+    expect([pay.statusCode, pay.json().error.code]).toEqual([404, 'ORDER_NOT_FOUND']);
+    await post(`/orders/${id}/payment-attempts`, alice, { outcome: 'approved' }, 'pay');
+    const refund = await post(`/orders/${id}/refunds`, bob, undefined, 'k');
+    expect([refund.statusCode, refund.json().error.code]).toEqual([404, 'ORDER_NOT_FOUND']);
+    const n = (await get(`/orders/${id}`, alice)).json().notifications[0];
+    const resend = await post(`/orders/${id}/notifications/${n.id}/resend`, bob, undefined, 'k');
+    expect([resend.statusCode, resend.json().error.code]).toEqual([404, 'ORDER_NOT_FOUND']);
+    expect((await get(`/orders/${id}`, alice)).json()).toMatchObject({ paymentStatus: 'paid', paymentAttempts: [{}] });
+  });
+
   it('a client-sent unitPriceMinor is rejected → 400 VALIDATION_FAILED', async () => {
     const res = await post('/orders', alice, orderBody({
       lines: [{ productId: 'prod_chair', quantity: 2, unitPriceMinor: 1 }],
@@ -139,13 +153,18 @@ describe('orders API', () => {
     expect([refund.statusCode, refund.json().paymentStatus]).toEqual([202, 'refund_pending']);
   });
 
-  it('resend of a failed notification → 202 queued', async () => {
+  it('resend of a failed notification → 202 queued; both jobs carry the request id', async () => {
     const id = (await post('/orders', alice, orderBody(), 'k')).json().id as string;
     await post(`/orders/${id}/payment-attempts`, alice, { outcome: 'approved' }, 'pay');
+    const requestIds = () => sql<{ request_id: string | null }>`
+      SELECT data->>'requestId' AS request_id FROM pgboss.job WHERE name = 'notification.send'`.execute(api.testDb.db);
+    expect((await requestIds()).rows).toEqual([{ request_id: expect.stringMatching(/^req-/) }]);
+    await sql`DELETE FROM pgboss.job`.execute(api.testDb.db);
     await api.testDb.db.updateTable('notifications').set({ status: 'failed' }).execute();
     const n = (await get(`/orders/${id}`, alice)).json().notifications[0];
     const res = await post(`/orders/${id}/notifications/${n.id}/resend`, alice, undefined, 'resend');
     expect(res.statusCode).toBe(202);
     expect(res.json().notifications[0]).toMatchObject({ id: n.id, status: 'queued' });
+    expect((await requestIds()).rows).toEqual([{ request_id: expect.stringMatching(/^req-/) }]);
   });
 });

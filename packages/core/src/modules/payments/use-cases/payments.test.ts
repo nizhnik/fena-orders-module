@@ -148,6 +148,27 @@ describe('attemptPayment', () => {
     expect(await attemptsOf(order.id)).toHaveLength(1);
   });
 
+  it('passes the idempotency key to the provider and the request id into queued jobs', async () => {
+    const { customer, order } = await placeOrder(deps);
+    const late = await placeOrder(deps);
+    await setExpiresIn(testDb.db, late.order.id, -1000);
+    const keys: string[] = [];
+    const spied: Deps = { ...deps, paymentProvider: {
+      authorise: async (input) => { keys.push(input.idempotencyKey); return deps.paymentProvider.authorise(input); },
+    } };
+    await attemptPayment(spied, { customerId: customer.id, orderId: order.id, outcome: 'approved', idempotencyKey: 'K1', requestId: 'req-1' });
+    await attemptPayment(spied, {
+      customerId: late.customer.id, orderId: late.order.id, outcome: 'approved', idempotencyKey: 'K2', requestId: 'req-2',
+    });
+    expect(keys).toEqual(['K1', 'K2']);
+    const { rows } = await sql<{ name: string; request_id: string | null }>`
+      SELECT name, data->>'requestId' AS request_id FROM pgboss.job
+      WHERE name IN ('notification.send', 'refund.process') ORDER BY name`.execute(testDb.db);
+    expect(rows).toEqual([
+      { name: 'notification.send', request_id: 'req-1' }, { name: 'refund.process', request_id: 'req-2' },
+    ]);
+  });
+
   it.each([
     ['confirmed', 'paid'], ['cancelled', 'refund_pending'],
   ] as const)('approve on %s/%s → INVALID_TRANSITION before the provider is called', async (orderStatus, paymentStatus) => {
