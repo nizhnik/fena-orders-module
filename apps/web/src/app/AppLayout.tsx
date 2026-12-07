@@ -1,10 +1,12 @@
 import { AppShell, Anchor, Burger, Button, Group, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { IconLogout } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { BasketButton, CustomerChip } from './header-parts';
 import { useSession } from '../api/session';
 import { useCustomerSession } from '../features/session/useCustomerSession';
+import { closeBasketDrawer, openBasketDrawer, useBasketDrawerOpened } from '../features/shop/basket-drawer';
 import { BasketDrawer } from '../features/shop/BasketDrawer';
 import { useBasket } from '../features/shop/useBasket';
 
@@ -18,11 +20,11 @@ export function AppLayout({ devPanel }: AppLayoutProps) {
   const { customer } = useSession();
   const { signOut } = useCustomerSession();
   const { count } = useBasket();
-  const [basketOpened, basket] = useDisclosure(false);
+  const basketOpened = useBasketDrawerOpened();
 
-  const switchCustomer = () => {
+  const endSession = () => {
     close();
-    basket.close();
+    closeBasketDrawer();
     signOut();
   };
 
@@ -36,19 +38,20 @@ export function AppLayout({ devPanel }: AppLayoutProps) {
             <Anchor component={Link} to="/orders" visibleFrom="sm">Orders</Anchor>
           </Group>
           <Group gap="md" wrap="nowrap">
-            <Group visibleFrom="sm" gap="md"><CustomerChip customer={customer} onSwitch={switchCustomer} /></Group>
-            <BasketButton count={count} onClick={() => { close(); basket.open(); }} />
+            {/* First in the right-aligned group: when it appears it grows leftwards and moves nothing else. */}
             {devPanel}
+            <Group visibleFrom="sm" gap="md"><CustomerChip customer={customer} onSignOut={endSession} /></Group>
+            <BasketButton count={count} onClick={() => { close(); openBasketDrawer(); }} />
           </Group>
         </Group>
       </AppShell.Header>
       <AppShell.Navbar p="md">
         <Anchor component={Link} to="/orders" onClick={close} mb="md">Orders</Anchor>
         {customer && <Text size="sm" mb="xs">{customer.name} · {customer.orderCurrency}</Text>}
-        {customer && <Button variant="light" onClick={switchCustomer}>Switch customer</Button>}
+        {customer && <Button variant="light" color="gray" leftSection={<IconLogout size={16} />} onClick={endSession}>Sign out</Button>}
       </AppShell.Navbar>
       <AppShell.Main><Outlet /></AppShell.Main>
-      <BasketDrawer opened={basketOpened} onClose={basket.close} />
+      <BasketDrawer opened={basketOpened} onClose={closeBasketDrawer} />
     </AppShell>
   );
 }

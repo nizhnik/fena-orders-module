@@ -1,5 +1,6 @@
 import type { OrderDetailDto } from '@fena/contracts';
 import { useAttemptPayment, useCancelOrder, useRequestRefund, useResendNotification } from '../../api/orders';
+import { actionToasts } from './action-toasts';
 import { useOrderIntent } from './useOrderIntent';
 
 /** All order mutations for one order page; each intent keys its idempotency key by action + target + state. */
@@ -7,15 +8,15 @@ export function useOrderActions(order: OrderDetailDto, refetch: () => Promise<un
   const state = `${order.orderStatus}/${order.paymentStatus}`;
   const signature = (action: string, target: string = order.id) => `${action}:${target}:${state}`;
 
-  const approve = useOrderIntent(useAttemptPayment(order.id), refetch, () => signature('approve_payment'));
-  const decline = useOrderIntent(useAttemptPayment(order.id), refetch, () => signature('decline_payment'));
-  const cancel = useOrderIntent(useCancelOrder(order.id), refetch, () => signature('cancel'));
-  const requestRefund = useOrderIntent(useRequestRefund(order.id), refetch, () => signature('request_refund'));
-  const retryRefund = useOrderIntent(useRequestRefund(order.id), refetch, () => signature('retry_refund'));
+  const approve = useOrderIntent(useAttemptPayment(order.id), refetch, () => signature('approve_payment'), actionToasts.approve);
+  const decline = useOrderIntent(useAttemptPayment(order.id), refetch, () => signature('decline_payment'), actionToasts.decline);
+  const cancel = useOrderIntent(useCancelOrder(order.id), refetch, () => signature('cancel'), actionToasts.cancel);
+  const requestRefund = useOrderIntent(useRequestRefund(order.id), refetch, () => signature('request_refund'), actionToasts.requestRefund);
+  const retryRefund = useOrderIntent(useRequestRefund(order.id), refetch, () => signature('retry_refund'), actionToasts.retryRefund);
   const resend = useOrderIntent(useResendNotification(order.id), refetch, ({ notificationId }) => {
     const note = order.notifications.find((n) => n.id === notificationId);
     return signature('resend_notification', `${notificationId}:${note?.status}:${note?.attempts}`);
-  });
+  }, actionToasts.resend);
 
   const all = [approve, decline, cancel, requestRefund, retryRefund, resend];
   return {

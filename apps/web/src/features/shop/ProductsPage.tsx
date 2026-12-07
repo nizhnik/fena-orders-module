@@ -5,6 +5,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { ErrorAlert } from '../../components/ErrorAlert';
 import { LoadingState } from '../../components/LoadingState';
 import { PageHeader } from '../../components/PageHeader';
+import { showAddedToBasket } from './added-to-basket-toast';
 import { ProductCard } from './ProductCard';
 import { isStockLimited, maxQuantityFor } from './stock-limit';
 import { useBasket } from './useBasket';
@@ -25,7 +26,7 @@ export function ProductsPage() {
           const inBasket = basket.lines.find((line) => line.productId === product.id)?.quantity ?? 0;
           return (
             <ProductCard key={product.id} product={product} currency={customer?.orderCurrency ?? product.currency}
-              limitReached={isStockLimited(product, inBasket)} onAdd={(id) => basket.add(id, maxQuantityFor(product))} />
+              limitReached={isStockLimited(product, inBasket)} onAdd={(id) => { basket.add(id, maxQuantityFor(product)); showAddedToBasket(product.name); }} />
           );
         })}
       </SimpleGrid>

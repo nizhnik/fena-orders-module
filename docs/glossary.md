@@ -68,6 +68,7 @@ Never call these "state". A *transition* is a change from one status to another.
 | Request id | Correlation id for one HTTP request, propagated into logs and jobs. | trace id (unless OpenTelemetry) |
 | Session | Auth stub: token obtained by email lookup, resolving the current customer. | login |
 | Dev panel | Development-only UI/endpoints to expire orders and inject failures. | admin, debug page |
+| Toast | Short-lived on-screen confirmation of a user action (`showToast`). Not a Notification, which is an email record. | notification, snackbar, alert (in code) |
 | Demo customer | A seeded customer offered as a one-click sign-in in dev-tools builds. | test user, guest |
 | Stock limit | Most units the basket offers for an in-stock product (`maxQuantityFor`); the server re-checks at order time. | quantity cap |
 

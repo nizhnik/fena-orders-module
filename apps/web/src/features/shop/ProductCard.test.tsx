@@ -27,6 +27,7 @@ describe('ProductCard', () => {
     expect(screen.getByText(/19\.99/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /add/i }));
     expect(onAdd).toHaveBeenCalledWith('p1');
+    expect(screen.getByRole('button', { name: /add/i })).toHaveTextContent('Added');
   });
 
   it('disables Add once the basket holds all the stock', () => {

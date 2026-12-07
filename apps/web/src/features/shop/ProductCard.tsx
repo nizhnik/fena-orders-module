@@ -1,5 +1,8 @@
 import type { Availability, Currency, ProductDto } from '@fena/contracts';
 import { Badge, Button, Card, Group, Stack, Text } from '@mantine/core';
+import { useTimeout } from '@mantine/hooks';
+import { IconCheck } from '@tabler/icons-react';
+import { useState } from 'react';
 import { MoneyText } from '../../components/MoneyText';
 
 type ProductCardProps = {
@@ -17,9 +20,19 @@ const availabilityBadge: Record<Availability, { label: string; color: string }> 
   not_priced: { label: 'Not available', color: 'gray' },
 };
 
+/** How long the Add button says "Added" after a click. */
+export const ADDED_FLASH_MS = 1500;
+
 export function ProductCard({ product, currency, onAdd, limitReached = false }: ProductCardProps) {
   const canAdd = (product.availability === 'in_stock' || product.availability === 'backorder') && !limitReached;
   const badge = availabilityBadge[product.availability];
+  const [justAdded, setJustAdded] = useState(false);
+  const { start } = useTimeout(() => setJustAdded(false), ADDED_FLASH_MS);
+  const add = () => {
+    onAdd(product.id);
+    setJustAdded(true);
+    start();
+  };
   return (
     <Card withBorder padding="md" h="100%">
       <Stack justify="space-between" h="100%">
@@ -37,7 +50,10 @@ export function ProductCard({ product, currency, onAdd, limitReached = false }: 
               : <MoneyText amountMinor={product.priceMinor} currency={currency} fw={700} />}
             <Badge color={badge.color} variant="dot">{badge.label}</Badge>
           </Group>
-          <Button disabled={!canAdd} onClick={() => onAdd(product.id)} aria-label={`Add ${product.name} to basket`}>{limitReached ? 'All stock in basket' : 'Add'}</Button>
+          <Button disabled={!canAdd} onClick={add} aria-label={`Add ${product.name} to basket`}
+            color={justAdded ? 'green' : undefined} leftSection={justAdded ? <IconCheck size={16} /> : undefined}>
+            {limitReached ? 'All stock in basket' : justAdded ? 'Added' : 'Add'}
+          </Button>
         </Stack>
       </Stack>
     </Card>

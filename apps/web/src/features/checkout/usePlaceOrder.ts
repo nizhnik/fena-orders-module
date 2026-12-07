@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import type { ApiError } from '../../api/client';
 import { useCreateOrder } from '../../api/orders';
 import { queryKeys } from '../../api/query-keys';
+import { showToast } from '../../lib/toast';
+import { actionToasts } from '../orders/action-toasts';
 import { hasCode, isCouponError } from './checkout-errors';
 
 type PlaceOrderInput = {
@@ -42,6 +44,7 @@ export function usePlaceOrder(input: PlaceOrderInput) {
       onSuccess: (order) => {
         input.onSuccess();
         input.resetKey();
+        showToast(actionToasts.placed(order));
         navigate(`/orders/${order.id}`);
       },
     });

@@ -65,6 +65,7 @@ describe('OrderDetailPage', () => {
     renderPage();
     await userEvent.click(await screen.findByRole('button', { name: 'Approve' }));
     expect(await screen.findByRole('button', { name: 'Request refund' })).toBeInTheDocument();
+    expect(await screen.findByText('Payment received')).toBeInTheDocument();
     const [, init] = api.calls('/payment-attempts')[0]!;
     expect(new Headers(init?.headers).get('idempotency-key')).toBeTruthy();
     expect(JSON.parse(String(init?.body))).toEqual({ outcome: 'approved' });
@@ -119,6 +120,7 @@ describe('OrderDetailPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Reorder' }));
     expect(await screen.findByText('Checkout page')).toBeInTheDocument();
     expect(readBasket(customerFixture.id)).toEqual([{ productId: 'p1', quantity: 2 }]);
+    expect(await screen.findByText('Basket refilled')).toBeInTheDocument();
   });
 
   it('cancels through a confirmation', async () => {
@@ -128,6 +130,7 @@ describe('OrderDetailPage', () => {
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel order' }));
     await waitFor(() => expect(api.calls('/cancel')).toHaveLength(1));
+    expect(await screen.findByText('Order cancelled')).toBeInTheDocument();
   });
 
   it('shows an empty state with a link back for an unknown order', async () => {
